@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030e14">
+<title>Відлуння</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-512.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Відлуння">
+<meta name="description" content="Темний світ, який видно лише голосом."><meta property="og:type" content="website"><meta property="og:title" content="Відлуння"><meta property="og:description" content="Темний світ, який видно лише голосом."><meta property="og:url" content="https://ababiluk.github.io/vidlunnia/"><meta property="og:image" content="https://ababiluk.github.io/vidlunnia/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Unbounded:wght@500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#030e14;--ink:#e6f2ec;--hot:#a6ead2;--on:#030e14;--warm:#e9c07a}
+:root[data-w=bells]{color-scheme:light;--bg:#e4e7e3;--ink:#1c2b38;--hot:#28549f;--on:#fff;--warm:#8c2f4a}
+:root[data-w=stones]{--bg:#23060f;--ink:#ffecef;--hot:#ffb0bd;--on:#23060f;--warm:#ffd28a}
+:root[data-w=listener]{--bg:#07130a;--ink:#eef6df;--hot:#cdec7c;--on:#0b1a0a;--warm:#ffd58a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Onest,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:600 16px Onest,system-ui,sans-serif;color:inherit;background:none;border:0;min-height:44px;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+p{margin:0}[hidden]{display:none!important}
+/* світ займає весь екран, а текст і кнопки лежать поверх нього */
+main{position:fixed;inset:0}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#fail{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center}
+/* верхня смуга лише резервує місце: у ній спливають підказки */
+#top{position:fixed;inset:0 0 auto;height:calc(env(safe-area-inset-top,0px) + 74px);pointer-events:none}
+.glass{background:color-mix(in srgb,color-mix(in srgb,var(--bg) 88%,var(--ink)) 76%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 16%,transparent)}
+#toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;width:max-content;max-width:min(400px,calc(100vw - 28px));padding:11px 20px;border-radius:24px;text-align:center;line-height:1.35;pointer-events:none;opacity:0;transform:translate(-50%,-22px) scale(.97);transition:opacity .3s,transform .4s cubic-bezier(.2,.9,.3,1.2)}
+#toast.on{opacity:1;transform:translate(-50%,0)}#say{font-weight:600;color:var(--warm);text-wrap:balance}#count{font-size:14px;opacity:.85;margin-top:2px}
+#card{position:fixed;inset:35% 0 auto;padding:0 30px;text-align:center;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .6s,transform .8s;text-shadow:0 0 6px var(--bg),0 0 16px var(--bg),0 0 34px var(--bg)}
+#card.on{opacity:1;transform:none}#text{max-width:330px;margin:12px auto 0;font-size:17px;text-wrap:balance}
+h1{font:500 31px/1.12 Unbounded,system-ui,sans-serif;margin:0;color:var(--hot);overflow-wrap:break-word}
+#hud{position:fixed;inset:auto 0 0;display:grid;justify-items:center;padding:0 14px calc(max(env(safe-area-inset-bottom,0px),4px) + 8px);pointer-events:none}
+#dock{pointer-events:auto;width:min(372px,100%);height:62px;border-radius:31px;padding:0 6px;display:grid;grid-template-columns:1fr 1fr 82px 1fr 1fr;align-items:center;justify-items:center}
+.ico{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;padding:0;transition:transform .15s,background .15s}.ico:active{transform:scale(.88);background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.ico svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#mute[aria-pressed=true] .w,#mute[aria-pressed=false] .x{display:none}
+#voice,#next{--ring:0 0 0 5px color-mix(in srgb,var(--bg) 70%,transparent);width:70px;height:70px;border-radius:50%;padding:0;display:grid;place-items:center;margin-top:-20px;background:var(--hot);color:var(--on);box-shadow:var(--ring);transition:transform .15s}
+#next{background:var(--warm);color:var(--bg);--p:var(--warm);animation:pop .5s cubic-bezier(.2,1.6,.4,1),ask 1.7s .4s ease-out infinite}
+#voice svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}#next svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}#voice:active,#next:active{transform:scale(.9)}
+#voice.first{animation:ask 1.7s ease-out infinite}@keyframes ask{0%{box-shadow:var(--ring),0 0 0 0 var(--p,var(--hot))}70%,100%{box-shadow:var(--ring),0 0 0 22px transparent}}@keyframes pop{from{transform:scale(.3)}}
+#c{transition:opacity .24s}
+/* меню рівнів виїжджає знизу */
+dialog{border:0;margin:auto auto 0;width:min(440px,100vw);max-width:100vw;max-height:calc(100dvh - 24px);padding:22px 18px calc(env(safe-area-inset-bottom,0px) + 18px);border-radius:30px 30px 0 0;background:var(--bg);color:var(--ink);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 22%,transparent)}
+dialog[open]{animation:up .3s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{transform:translateY(60%);opacity:0}}
+dialog::backdrop{background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.hd{display:flex;align-items:center;justify-content:space-between;margin:-4px -4px 10px 4px}h2{font:500 21px/1.2 Unbounded,system-ui,sans-serif;margin:0}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+nav button{display:grid;gap:7px;padding:0;text-align:left;font-size:15px;line-height:1.2;align-content:start}
+nav i{display:block;aspect-ratio:8/5;border-radius:18px;background:var(--b) center/cover;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 18%,transparent)}
+nav button[aria-pressed=true] i{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--hot)}
+nav span{padding-left:4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.alt{min-height:50px;border-radius:25px;padding:0 10px;background:color-mix(in srgb,var(--ink) 11%,transparent)}
+@media (max-height:520px){#card{inset:16% 0 auto}nav{grid-template-columns:repeat(4,1fr)}dialog{width:min(640px,100vw)}}
+/* значок безкоштовного хостингу стоїть у правому нижньому куті: панель піднімається над ним */
+@media (max-width:790px){html:has(#nl-badge-frame) #hud{padding-bottom:max(calc(env(safe-area-inset-bottom,0px) + 12px),68px)}}
+@media (prefers-reduced-motion:reduce){#toast,#card,#c{transition:none}#next,dialog[open]{animation:none}#voice.first{animation:none;outline:3px solid var(--warm);outline-offset:4px}}
+</style></head><body>
+<main><canvas id="c" aria-label="Темний світ із каменів над водою. Стрілки рухають героя, пробіл подає голос."></canvas><div id="fail">Завантажую 3D…</div></main>
+<div id="top"></div>
+<div id="card"><h1 id="name">Голос</h1><p id="text"></p></div>
+<div id="toast" class="glass" role="status"><p id="say"></p><p id="count" hidden></p></div>
+<footer id="hud"><div id="dock" class="glass">
+<button class="ico" id="menu" aria-label="Рівні"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="2"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="2"/></svg></button>
+<button class="ico" id="again" aria-label="Спочатку"><svg viewBox="0 0 24 24"><path d="M5.2 9.2A7.5 7.5 0 1 1 4.5 13M4.6 4.6v4.8h4.8"/></svg></button>
+<div><button id="voice" aria-label="Подати голос"><svg viewBox="0 0 44 44"><circle cx="13" cy="22" r="3.4" fill="currentColor"/><path d="M20 15.5a9.5 9.5 0 0 1 0 13M26 10.5a17 17 0 0 1 0 23M32 5.5a25 25 0 0 1 0 33"/></svg></button><button id="next" aria-label="Далі" hidden><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+<button class="ico" id="tip" aria-label="Підказка"><svg viewBox="0 0 24 24"><path d="M9 17.5h6M10 20.5h4M8.9 14.8A6 6 0 1 1 15.1 14.8c-.7.5-1 1.2-1 2h-4.200c0-.8-.3-1.500-1-2z"/></svg></button>
+<button class="ico" id="mute" aria-label="Вимкнути звук" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+</div></footer>
+<dialog id="sheet" aria-labelledby="lvh"><div class="hd"><h2 id="lvh">Рівні</h2><button class="ico" id="close" aria-label="Закрити"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<nav aria-labelledby="lvh" id="nav"><button id="t-voice"></button><button id="t-bells"></button><button id="t-stones"></button><button id="t-listener"></button></nav>
+<div class="row"><button class="alt" id="solve">Розв’язок</button><button class="alt" id="lang" lang="ru">Русский</button></div></dialog>
+<script src="three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),T=window.THREE,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
+
+/* ---------- рівні ----------
+   # камінь  S старт  G ціль  B дзвін  ~ співочий камінь  L слухач  . порожнеча
+   R: як далеко чути голос. sol: розв'язок (U D L R кроки, V голос, число пауза в секундах) */
+const LV=[
+{id:'voice',name:'Голос',R:9,map:['.#.G.','...#.','#####','.#...','.####','..S..'],sol:'V 1.4 U L U U R R U U',
+ text:'Голос на мить проявляє каміння. Далі йдіть з пам’яті.',hint:'Нічого не видно. Торкніться героя, щоб він гукнув.'},
+{id:'bells',name:'Дзвони',R:2.4,map:['...G.','.B.#.','.###.','.#...','##.#.','#.B##','###.#','.S...'],sol:'U V 1.5 L U U R U V 1.5 U R R U U',
+ text:'У тумані голос слабкий. Але якщо він дістане до дзвона, дзвін передасть його далі.',hint:'Підійдіть ближче до дзвона й гукніть.'},
+{id:'stones',name:'Співочі камені',R:3.2,map:['....G','....#','..B.~','.#~~~','.~...','.~...','.##..','..S..'],sol:'U L V 0.7 U U U V 1.1 R R R U U U',
+ text:'Деякі камені сплять під водою. Звук піднімає їх на кілька секунд.',hint:'Гукніть і встигніть перейти, поки камені не заснули.'},
+{id:'listener',name:'Слухач',R:4.2,map:['..G..','..L..','#####','#...#','#...#','#####','..S..'],sol:'U L L U U V 0.1 D D R R R R U U U L L U U',
+ text:'Шлях заступив Слухач. Він не бачить, але йде туди, звідки лунав голос.',hint:'Покличте його в один бік, а самі тихо обійдіть іншим.'}];
+
+/* ---------- теми: кожен рівень має свої кольори, форму каменів, краєвид, ракурс і голос ----------
+   rise: наскільки кожен ряд вищий за попередній, yaw: поворот камери, el: її нахил, key і osc: висота й тембр кроків */
+const TH={voice:{bg:'#030e14',wave:'#a2eeda',sea:'#0f343a',stone:'#a39e8c',rock:'#8d8a7c',sing:'#8f9c92',moss:'#546e63',foam:'#b2dbd8',tint:[.72,1.06,1.02],cell:'block',rise:0,yaw:0,el:.774,key:1,osc:'triangle'},
+bells:{bg:'#e4e7e3',wave:'#2f62b8',sea:'#bccbdc',stone:'#8ea3cc',rock:'#a7b2c6',sing:'#8ea3cc',moss:'#c9d3d4',foam:'#ffffff',tint:[1.02,1.04,1.1],cell:'column',rise:.3,yaw:-.5,el:.66,key:1.5,osc:'sine'},
+stones:{bg:'#23060f',wave:'#ffa3b4',sea:'#5c1431',stone:'#c25f78',rock:'#d97b95',sing:'#e08a7c',moss:'#5a1530',foam:'#ff9fb3',tint:[1.12,.95,1],cell:'crystal',rise:0,yaw:.52,el:.76,key:.89,osc:'sawtooth'},
+listener:{bg:'#07130a',wave:'#d0ee78',sea:'#24471f',stone:'#b98a4c',rock:'#5d8a3c',sing:'#b98a4c',moss:'#3d5c24',foam:'#b6cf7a',tint:[1,1.08,.8],cell:'stump',rise:0,yaw:-.22,el:.8,key:.67,osc:'triangle'}};
+/* ---------- мови ---------- */
+const RU={'voice': ['Голос', 'Голос на миг проявляет камни. Дальше идите по памяти.', 'Ничего не видно. Коснитесь героя, чтобы он крикнул.'], 'bells': ['Колокола', 'В тумане голос слабый. Но если он долетит до колокола, колокол передаст его дальше.', 'Подойдите ближе к колоколу и крикните.'], 'stones': ['Поющие камни', 'Некоторые камни спят под водой. Звук поднимает их на несколько секунд.', 'Крикните и успейте перейти, пока камни не уснули.'], 'listener': ['Слушатель', 'Путь преградил Слушатель. Он не видит, но идёт туда, откуда раздался голос.', 'Подманите его в одну сторону, а сами тихо обойдите с другой.']};
+const TX={uk:{voice:'Подати голос',again:'Спочатку',solve:'Розв’язок',on:'Вимкнути звук',off:'Увімкнути звук',menu:'Рівні',tip:'Підказка',close:'Закрити',next:'Далі',replay:'Грати знову',other:'Русский',otherL:'ru',otherA:'Русский язык',title:'Відлуння',levels:'Рівні',canvas:'Темний світ із каменів над водою. Стрілки рухають героя, пробіл подає голос.',
+ count:(v,f)=>`Голосів: ${v}, падінь: ${f}`,lisHear:'Слухач почув вас і йде на голос.',asleep:'Камінь ще спить. Ви повернулися туди, де гукали.',water:'Там була вода. Ви повернулися туди, де востаннє гукали.',sank:'Камінь заснув під ногами. Ви повернулися туди, де гукали.',win:'Дзвін відповів. Рівень пройдено!',last:'Слухач лишився слухати тишу. Останній рівень пройдено!',caught:'Слухач торкнувся вас. Він не злий, але все починається спочатку.',learnt:'Голос показав шлях! Тепер торкніться каменя, що світиться.',forgot:'Забули шлях? Гукніть ще раз, це можна робити скільки завгодно.',watch:'Дивіться, як це проходиться.',far:'Герой робить по одному кроку: торкайтеся сусіднього каменя.'},
+ru:{voice:'Подать голос',again:'Сначала',solve:'Решение',on:'Выключить звук',off:'Включить звук',menu:'Уровни',tip:'Подсказка',close:'Закрыть',next:'Дальше',replay:'Играть снова',other:'Українська',otherL:'uk',otherA:'Українська мова',title:'Эхо',levels:'Уровни',canvas:'Тёмный мир из камней над водой. Стрелки двигают героя, пробел подаёт голос.',
+ count:(v,f)=>`Криков: ${v}, падений: ${f}`,lisHear:'Слушатель услышал вас и идёт на голос.',asleep:'Камень ещё спит. Вы вернулись туда, где кричали.',water:'Там была вода. Вы вернулись туда, где кричали в последний раз.',sank:'Камень уснул под ногами. Вы вернулись туда, где кричали.',win:'Колокол ответил. Уровень пройден!',last:'Слушатель остался слушать тишину. Последний уровень пройден!',caught:'Слушатель коснулся вас. Он не злой, но всё начинается сначала.',learnt:'Голос показал путь! Теперь коснитесь светящегося камня.',forgot:'Забыли путь? Крикните ещё раз, это можно делать сколько угодно.',watch:'Смотрите, как это проходится.',far:'Герой делает по одному шагу: касайтесь соседнего камня.'}};
+for(const x of LV)x.tx={uk:[x.name,x.text,x.hint],ru:RU[x.id]};
+/* посилання: #bells українською, #ru або #ru-bells російською */
+const parse=()=>{const h=location.hash.slice(1),m=h.match(/^ru(?:-|$)(.*)/);return{ru:!!m,id:m?m[1]:h}};
+const saved=()=>{try{return localStorage.getItem('echo-lang')}catch(e){return null}};
+let lang=parse().ru?'ru':location.hash.length>1?'uk':saved()||(/^ru/i.test(navigator.language||'')?'ru':'uk'),X=TX[lang];
+
+/* ---------- звук ---------- */
+let ac,out,muted=false;
+const audio=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{ac=new A()}catch(e){return}
+  out=ac.createGain();out.gain.value=muted?0:.5;const d=ac.createDelay(2),f=ac.createGain(),l=ac.createBiquadFilter();d.delayTime.value=.42;f.gain.value=.48;l.type='lowpass';l.frequency.value=1500;
+  out.connect(ac.destination);out.connect(d);d.connect(l);l.connect(f);f.connect(d);f.connect(ac.destination)}
+ if(ac.state==='suspended')ac.resume()};
+const tone=(f,len,vol,type='sine',at=0,to=f,atk=.01)=>{if(!ac||muted)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(out);o.start(t);o.stop(t+len+.05)};
+const SCALE=[220,261.6,293.7,329.6,392,440,523.3,587.3];
+const snd={voice(){tone(392,.9,.22,'triangle',0,440,.09);tone(394.5,.9,.12,'sine',.02,443,.12);tone(784,.7,.03,'sine',.05,880,.15)},
+ bell(){for(const[m,v]of[[1,.2],[2.01,.09],[2.76,.07],[5.4,.03]])tone(523.3*m,2.2/m+.5,v)},
+ step(r,h){tone(SCALE[r%8]*h.key,.5,h.osc==='sawtooth'?.035:.09,h.osc)},rise(){tone(130,.6,.07,'sine',0,260,.1)},
+ fall(){tone(300,.7,.13,'sine',0,70)},hum(){tone(74,.9,.2,'sine',0,62,.2)},
+ win(){[523.3,659.3,784,1046.5].forEach((f,i)=>tone(f,1.8,.13,'sine',i*.16))}};
+
+const isRu=lang==='ru';$('fail').textContent=isRu?'Загружаю 3D…':'Завантажую 3D…';
+let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:true})}catch(e){$('fail').textContent=isRu?'Не удалось запустить 3D в этом браузере. Попробуйте другой браузер или устройство.':'Не вдалося запустити 3D у цьому браузері. Спробуйте інший браузер або пристрій.'}
+if(R){
+$('fail').hidden=true;R.setPixelRatio(Math.min(devicePixelRatio,2));
+const N=8,S=1.16,SPEED=5,SEA=-.42,DEEP=-.64,AWAKE=3.4,BG=new T.Color('#030e14');
+const U={o:{value:Array.from({length:N},()=>new T.Vector4(0,0,0,999))},q:{value:Array.from({length:N},()=>new T.Vector3(0,1,0))},he:{value:new T.Vector3()},le:{value:new T.Vector3(0,-9,0)},t:{value:0},flip:{value:0},hold:{value:0},bg:{value:BG},wc:{value:new T.Color()},sc:{value:new T.Color()},ms:{value:new T.Color()},fc:{value:new T.Color()},tn:{value:new T.Vector3(1,1,1)}};
+/* усе в грі видно лише там, де щойно пройшла хвиля.
+   wave(): x світло позаду фронту, y саме кільце, z теплий відтінок від дзвона, w сяйво одразу за кільцем */
+const GL=`uniform vec4 o[${N}];uniform vec3 q[${N}];uniform vec3 he,le,bg,wc,sc,ms,fc,tn;uniform float t,flip,hold;
+vec4 wave(vec3 P){vec4 a=vec4(0.);for(int i=0;i<${N};i++){float d=distance(P,o[i].xyz),x=o[i].w-d,k=q[i].x*(1.-smoothstep(q[i].y*.72,q[i].y*1.12,d));
+ float b=x>0.?exp(-x*mix(.2,.009,hold))*(1.-exp(-x*5.)):0.;a+=vec4(b*k,exp(-x*x*150.)*k,b*k*q[i].z,x>0.?exp(-x*1.25)*k:0.);}return a;}
+float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
+/* kind: 0 гладке, 1 камінь, 2 співочий камінь, 3 вода, 4 стовп зі знаком, 5 латунь, 6 кола біля каменів, 7 персонаж із текстурою, 10 модель із текстурою, 11 співочий камінь із текстурою */
+const mat=(c,kind=0,gl=0,x={})=>new T.ShaderMaterial({side:T.DoubleSide,transparent:kind===3||kind===6,depthWrite:kind!==3&&kind!==6,uniforms:{...U,c:{value:new T.Color(c)},kind:{value:kind},gl:{value:gl},act:{value:0},hg:{value:x.hg||0},tex:{value:x.tex||null}},
+ vertexShader:`uniform float t,flip;varying vec3 P,Nn,l;varying vec2 v;
+ #include <common>
+ #include <skinning_pars_vertex>
+ void main(){
+ #include <skinbase_vertex>
+ #include <beginnormal_vertex>
+ #include <skinnormal_vertex>
+ #include <begin_vertex>
+ #include <skinning_vertex>
+ vec4 w=modelMatrix*vec4(transformed,1.);l=position;v=uv;Nn=mat3(modelMatrix)*objectNormal;P=w.xyz;if(flip>.5)w.x+=sin(w.y*13.+t*2.1+w.z*2.)*.045*clamp((-.42-w.y)*2.5,0.,1.);gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:GL+`uniform sampler2D tex;varying vec2 v;uniform vec3 c;uniform float kind,gl,act,hg;varying vec3 P,Nn,l;
+ void main(){if(flip>.5&&P.y>-.42)discard;vec4 a=wave(P);vec3 alb=c,glow=vec3(0.);float gm=0.;
+ if(kind>2.5&&kind<3.5){float n=vn(vec3(P.x*1.1+sin(P.z*1.7+t*.4)*.4,P.z*6.,t*.35));float st=smoothstep(.7,.95,n);
+  vec3 col=mix(bg,sc,clamp(a.x+a.w*.4,0.,1.));col=mix(col,wc,clamp(a.y*1.1+a.w*.16+st*a.x*.1,0.,1.));col=mix(col,col*vec3(1.35,1.08,.7),clamp(a.z/(a.x+.02),0.,1.)*.45);gl_FragColor=vec4(col,clamp(.72+a.y,0.,1.));
+  #include <colorspace_fragment>
+  return;}
+ if(kind>5.5&&kind<6.5){vec2 p=abs(l.xy)-.36;float d=(hg>.5?length(l.xy)-.38:length(max(p,0.))+min(max(p.x,p.y),0.))+(vn(vec3(l.xy*5.,t*.5))-.5)*.05;float e=smoothstep(.028,.0,abs(d-.2-.012*sin(t*1.6)))+.4*smoothstep(.02,.0,abs(d-.3-.02*sin(t*1.1)));gl_FragColor=vec4(fc,e*clamp(a.x+a.y,0.,1.)*.75);
+  #include <colorspace_fragment>
+  return;}
+ if(kind>6.5&&kind<7.5){alb=texture2D(tex,v).rgb;glow+=vec3(1.,.42,.33)*act*smoothstep(.35,.7,alb.r)*1.3;}
+ if(kind>9.5){alb=texture2D(tex,v).rgb;if(hg>.5)alb*=1.35;else if(kind<10.5)alb=mix(alb,sc,act);}
+ bool rock=(kind>.5&&kind<2.5)||(kind>3.5&&kind<4.5);
+ vec3 n=rock?normalize(cross(dFdx(P),dFdy(P))):normalize(Nn);if(flip>.5&&rock)n.y=abs(n.y);if(!rock&&!gl_FrontFacing)n=-n;
+ float sh=.2+.8*max(dot(n,normalize(vec3(-.5,.8,.38))),0.);
+ if(rock||kind>7.5){vec2 dh=P.xz-he.xz,dl=P.xz-le.xz;alb*=1.-step(.3,n.y)*(.62*exp(-dot(dh,dh)*16.-abs(P.y-he.y)*5.)+.62*exp(-dot(dl,dl)*7.-abs(P.y-le.y)*5.));}
+ if(kind>7.5&&kind<8.5){float q=length(l.xz)+vn(P*2.4)*.05;if(n.y>.8){alb*=.82+.3*smoothstep(-.4,.7,sin(q*62.));alb*=1.-.35*smoothstep(.40,.47,q);}else{alb*=.5*(.6+.8*vn(vec3(atan(l.x,l.z)*7.,P.y*1.6,1.)));}alb=mix(alb,ms,smoothstep(-.05,-.42,P.y)*.6);}
+ if(kind>10.5&&n.y>.6)gm+=smoothstep(.05,.2,alb.g)*(.22+.95*act);
+ if(kind>9.5)alb=mix(alb,ms,smoothstep(-.14,-.5,P.y)*.5);
+ if(kind>8.5&&kind<9.5){float r1=abs(v.x-.5);alb*=.8+.3*smoothstep(.0,.05,r1)-.16*smoothstep(.6,1.,sin(v.y*46.-r1*26.));}
+ if(rock){float a1=vn(P*3.1),a2=vn(P*9.);alb*=.78+.3*a1+.16*a2;float cr=vn(P*1.9+vec3(a1*.5));alb*=1.-.45*smoothstep(.022,.0,abs(cr-.5))*step(.35,a1);
+  alb=mix(alb,ms,smoothstep(-.12,-.42,P.y)*(.35+.4*a1));}
+ if(kind>1.5&&kind<2.5&&n.y>.75){float e=max(abs(l.x),abs(l.z)),g=smoothstep(.13,.05,abs(fract(l.z*4.2+sin(l.x*11.+t*1.5)*.13)-.5))*step(e,.36);gm+=g*(.3+.9*act);}
+ if(kind>3.5&&kind<4.5&&l.z>.2){float d=length(vec2(l.x,l.y-hg));float g=smoothstep(.02,.008,abs(d-.08))+smoothstep(.02,.008,abs(d-.15))+smoothstep(.02,.008,abs(d-.24));gm+=g*.8;}
+ float hi=0.;if((kind>4.5&&kind<5.5)||(kind>9.5&&hg>.5)){vec3 v=normalize(cameraPosition-P);hi=pow(max(dot(n,normalize(v+normalize(vec3(-.5,.8,.38)))),0.),26.);}
+ vec3 lit=alb*sh*mix(vec3(1.),tn,.6);lit=mix(lit,alb*sh*vec3(1.45,1.12,.7),clamp(a.z/(a.x+.02),0.,1.)*.75);lit+=vec3(1.,.8,.45)*hi*.8;
+ float near=exp(-dot(P-he,P-he)*2.2)*.5;float k=clamp(a.x*1.15+near+gl,0.,1.);
+ vec3 col=mix(bg,lit,k)+glow;col=mix(col,wc,clamp(gm*clamp(a.x+a.y,0.,1.)+a.y*.6,0.,1.));
+ gl_FragColor=vec4(col,1.);
+ #include <colorspace_fragment>
+ }`});
+const m={stone:mat('#a39e8c',1),rock:mat('#8d8a7c',1),bone:mat('#b3aa90',1),sea:mat('#041522',3),ring:mat('#fff',6),ringO:mat('#fff',6,0,{hg:1}),stump:mat('#b98a4c',8),bark:mat('#8a6440',8),leaf:mat('#5f9440',9),big:mat('#d79a3c',5),cap:mat('#d9604c',0),stem:mat('#d9cfae',0),bell:mat('#c98f3a',5,.14),goal:mat('#d79a3c',5,.3)};
+/* обтесаний камінь: коробка зі сколеними ребрами */
+const chip=(w,h,d,seed=1,seg=4,ro=.09,j=.05)=>{const g=new T.BoxGeometry(w,h,d,seg,Math.max(2,Math.round(h/w*seg)),seg),p=g.attributes.position,H2=[w/2,h/2,d/2],hs=(a,b,c,k)=>{const x=Math.sin(a*127.1+b*311.7+c*74.7+seed*17.3+k*51.7)*43758.5453;return x-Math.floor(x)-.5};
+ for(let i=0;i<p.count;i++){const v=[p.getX(i),p.getY(i),p.getZ(i)],q=v.map((x,k)=>clamp(x,-H2[k]+ro,H2[k]-ro)),D=v.map((x,k)=>x-q[k]),L=Math.hypot(...D)||1,e=v.map(x=>Math.round(x*50)/50);
+  const u=q.map((x,k)=>x+D[k]/L*ro+hs(...e,k)*j*(k===1&&v[1]>=H2[1]-.001?.35:1));p.setXYZ(i,...u)}return g};
+const mesh=(g,mt,x,y,z,par)=>{const o=new T.Mesh(g,mt);o.position.set(x,y,z);par.add(o);return o};
+const lathe=(a,n=24)=>new T.LatheGeometry(a.map(p=>new T.Vector2(...p)),n);
+const BELL=[[0,.42],[.07,.415],[.13,.37],[.155,.27],[.175,.14],[.235,.045],[.26,.02],[.25,0],[.22,.0]];
+
+const s=new T.Scene(),root=new T.Group();s.add(root);const cam=new T.PerspectiveCamera(28,1,.1,100);
+const sea=mesh(new T.PlaneGeometry(60,60),m.sea,0,SEA,0,s);sea.rotation.x=-Math.PI/2;sea.renderOrder=1;const rings=new T.Group();s.add(rings);
+{ const g=new T.BufferGeometry(),p=[];for(let i=0;i<700;i++)p.push((Math.random()-.5)*13,Math.random()*4-1,(Math.random()-.5)*14);g.setAttribute('position',new T.Float32BufferAttribute(p,3));
+ s.add(new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...U,dp:{value:R.getPixelRatio()}},
+  vertexShader:GL+'uniform float dp;varying float a;void main(){vec3 p=position;p.y+=sin(t*.4+p.x*3.)*.15;p.x+=sin(t*.3+p.z*2.)*.12;vec4 W=wave(p);a=clamp(W.x*.8+W.y,0.,1.);gl_PointSize=dp*(1.+a*2.2);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
+  fragmentShader:`uniform vec3 wc;varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(wc,a*.8*smoothstep(.5,.1,d));
+  #include <colorspace_fragment>
+  }`})));}
+
+/* герой за аркушем персонажа: кремовий плащ, каптур-мушля, темні чобітки. Дивиться вздовж +x */
+const hero=new T.Group(),hb=new T.Group(),legs=[],arms=[];root.add(hero);hero.add(hb);
+{ const G=.86,cream=mat('#e9e0c8',0,G),shell=mat('#6fbfa4',0,G),dark=mat('#2b2623',0,G),skin=mat('#e8c6ad',0,G),eye=mat('#0d0d10',0,G),inn=mat('#3f8a75',0,G);
+ const cl=lathe([[.285,.0],[.29,.02],[.25,.14],[.2,.28],[.145,.42],[.09,.5],[0,.52]],40),p=cl.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=p.getY(i),a=Math.atan2(z,x),f=1+Math.cos(a*7)*.05*clamp(1-y/.4);p.setXYZ(i,x*f*.9,y,z*f)}cl.computeVertexNormals();mesh(cl,cream,0,.12,0,hb);
+ for(const z of[-1,1]){const g=new T.Group();g.position.set(0,.16,z*.075);hero.add(g);legs.push(g);mesh(new T.CylinderGeometry(.042,.045,.15,12),dark,0,-.07,0,g);mesh(new T.SphereGeometry(.055,12,10),dark,.025,-.13,0,g).scale.set(1.35,.6,1);
+  const a=new T.Group();a.position.set(0,.56,z*.1);a.rotation.x=-z*.62;hb.add(a);arms.push(a);mesh(new T.CylinderGeometry(.05,.1,.27,18,1),cream,0,-.13,0,a);mesh(new T.SphereGeometry(.04,12,10),skin,0,-.29,0,a).scale.y=1.3}
+ const hd=new T.Group();hd.position.set(0,.77,0);hb.add(hd);
+ mesh(new T.SphereGeometry(.195,28,20),skin,.035,-.01,0,hd);for(const z of[-1,1])mesh(new T.SphereGeometry(.022,10,8),eye,.212,.0,z*.085,hd).scale.set(.6,1.5,1);
+ const cap=new T.SphereGeometry(.255,36,24,0,Math.PI*2,.95,Math.PI-.95);cap.rotateZ(-Math.PI/2);mesh(cap,shell,0,.01,0,hd).rotation.z=.12;
+ const rim=mesh(new T.TorusGeometry(.205,.034,12,36),shell,.148,.03,0,hd);rim.rotation.y=Math.PI/2;rim.rotation.x=0;mesh(new T.TorusGeometry(.12,.05,10,28),inn,0,-.2,0,hd).rotation.x=Math.PI/2;
+ // завитки мушлі: вісь назад і вгору
+ const ax=new T.Group();ax.position.set(-.04,.05,0);ax.rotation.z=.86;hd.add(ax);let y=.02;
+ [.262,.215,.168,.126,.09,.06,.036,.02].forEach((q,i)=>{const o=mesh(new T.SphereGeometry(q,30,18),shell,Math.sin(i*1.9)*.012,y,Math.cos(i*1.9)*.012,ax);o.scale.y=.62;o.rotation.z=i%2?.1:-.1;y+=q*.52})}
+/* Слухач за аркушем персонажа. Дивиться вздовж +z */
+const lis=new T.Group(),ears=[];root.add(lis);
+{ const g=new T.Group();g.scale.setScalar(.86);lis.add(g);const b=mat('#3d6e70',0,.13),lf=mat('#4f9180',0,.16),eye=mat('#ff8d78',0,1);
+ const bd=mesh(lathe([[0,.1],[.2,.11],[.33,.2],[.4,.36],[.39,.52],[.31,.72],[.24,.86],[.15,.96],[0,.98]],32),b,0,0,0,g);bd.scale.z=.9;
+ for(const x of[-1,1]){mesh(new T.CylinderGeometry(.16,.13,.26,16),b,x*.18,.13,.02,g);mesh(new T.SphereGeometry(.13,14,10),b,x*.18,.04,.07,g).scale.set(1,.45,1.3);
+  const a=new T.Group();a.position.set(x*.27,.8,0);a.rotation.z=x*.32;a.rotation.x=-.12;g.add(a);mesh(new T.CapsuleGeometry(.1,.36,6,16),b,0,-.22,0,a);mesh(new T.SphereGeometry(.105,14,10),b,0,-.47,.02,a);
+  // вухо-листок
+  const e=new T.PlaneGeometry(1,1,10,18),p=e.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)*2,v=p.getY(i)+.5,w=.035+.17*Math.pow(Math.sin(Math.PI*Math.min(1,v*.93+.05)),.85),an=v*2.35;p.setXYZ(i,x*(.42*(1-Math.cos(an))/1.55)+u*w*Math.cos(an*.75),.5*Math.sin(an)*(an>1.57?.86:1)+(an>1.57?.07:0)-x*u*w*Math.sin(an*.75)*1,-.05+Math.abs(u)*.05+Math.sin(v*24)*.006)}e.computeVertexNormals();
+  const E=new T.Group();E.position.set(x*.09,1.22,.12);g.add(E);ears.push(E);mesh(e,lf,0,0,0,E)}
+ const hd=mesh(new T.SphereGeometry(.205,28,20),b,0,1.08,.17,g);hd.scale.set(1,1.08,1);
+ for(const x of[-1,1]){mesh(new T.SphereGeometry(.024,10,8),eye,x*.085,1.06,.363,g)}}
+
+/* 3D-персонажі з Higgsfield: сітка, скелет і ходьба у *.json, текстура у *.jpg. Якщо файл не завантажився, лишаються спрощені фігури вище */
+const rig={};
+async function load(n,parent,turn,scale,gl,eyes){const j=await(await fetch(n+'.json')).json(),tex=await new T.TextureLoader().loadAsync(n+'.jpg');tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+ const g=new T.BufferGeometry(),f=(a,k)=>Float32Array.from(a,x=>x/k);g.setAttribute('position',new T.BufferAttribute(f(j.pos,1e4),3));g.setAttribute('normal',new T.BufferAttribute(f(j.nor,100),3));g.setAttribute('uv',new T.BufferAttribute(f(j.uv,1e4),2));
+ g.setAttribute('skinIndex',new T.BufferAttribute(Uint16Array.from(j.si),4));g.setAttribute('skinWeight',new T.BufferAttribute(f(j.sw,255),4));g.setIndex(new T.BufferAttribute(Uint16Array.from(j.idx),1));
+ const mt=mat('#fff',7,gl,{tex});mt.uniforms.act.value=eyes;let sk;const ns=j.nodes.map((d,i)=>{const o=d.mesh?(sk=new T.SkinnedMesh(g,mt)):j.joints.includes(i)?new T.Bone():new T.Group();o.name='n'+i;o.position.fromArray(d.t);o.quaternion.fromArray(d.r);o.scale.fromArray(d.s);return o});
+ const box=new T.Group();j.nodes.forEach((d,i)=>(d.p<0?box:ns[d.p]).add(ns[i]));sk.normalizeSkinWeights();sk.frustumCulled=false;box.updateMatrixWorld(true);sk.bind(new T.Skeleton(j.joints.map(i=>ns[i]),j.joints.map((_,i)=>new T.Matrix4().fromArray(j.ibm,i*16))),new T.Matrix4());
+ const times=Array.from({length:j.len},(_,i)=>i*j.dt),mx=new T.AnimationMixer(box),ac=mx.clipAction(new T.AnimationClip(n,-1,j.tracks.map(k=>k.k==='r'?new T.QuaternionKeyframeTrack('n'+k.n+'.quaternion',times,k.v):new T.VectorKeyframeTrack('n'+k.n+'.position',times,k.v))));ac.play();ac.setEffectiveWeight(0);
+ box.rotation.y=turn;box.scale.setScalar(scale);parent.children.forEach(o=>o.visible=false);parent.add(box);rig[n]={mx,ac,w:0,box,last:0,tilt:ns[j.nodes.findIndex(d=>d.n==='Head')]}}
+/* top: сила ходи. У героя вона неповна, бо плащ прив’язаний до ніг і розривається на широкому кроці */
+const walk=(n,on,dt,sp,top)=>{const a=rig[n];if(!a)return;a.w+=((on?1:0)-a.w)*Math.min(1,dt*10);a.ac.setEffectiveWeight(a.w*top);a.tilt.rotateX(-a.last);a.mx.update(dt*sp);a.last=-.3*(1-a.w);a.tilt.rotateX(a.last)};
+/* камінь під ногами: верх завжди на y=0, h донизу */
+const hash=n=>{const x=Math.sin(n*91.7)*4375.5;return x-Math.floor(x)};
+const cellGeo=(kind,h,sd)=>{
+ if(kind==='column'){const g=lathe([[0,0],[.47,0],[.52,-.03],[.52,-.12],[.44,-.17],[.39,-.25],[.37,-.32],[.37,-h*.55],[.38,-h+.16],[.47,-h+.1],[.47,-h]],48),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(y<-.28&&y>-h+.13){const f=1+.055*Math.cos(Math.atan2(z,x)*12);p.setX(i,x*f);p.setZ(i,z*f)}}g.rotateY(sd);return g}
+ if(kind==='crystal'){const g=new T.CylinderGeometry(.585,.42,h,6,1);g.rotateY(Math.PI/6+(hash(sd)-.5)*.12);g.translate(0,-h/2,0);return g}
+ if(kind==='stump'){const g=new T.CylinderGeometry(.47,.56,h,26,4),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),f=1+.05*Math.cos(a*5+sd)+.03*Math.cos(a*9+sd*2);p.setX(i,x*f);p.setZ(i,z*f)}g.translate(0,-h/2,0);g.computeVertexNormals();return g}
+ const g=chip(1.04,h,1.04,sd);g.translate(0,-h/2,0);return g};
+/* листок, що вигинається назовні */
+const leafGeo=(len,wd,bend=1.5)=>{const g=new T.PlaneGeometry(1,1,8,16),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)*2,q=p.getY(i)+.5,w=wd*Math.pow(Math.sin(Math.PI*Math.min(1,q*.95+.04)),.8),a=q*bend;p.setXYZ(i,len*Math.sin(a)/bend*1.1,len*(1-Math.cos(a))/bend*-1+len*.28*Math.sin(q*3.14)-Math.abs(u)*w*.18,u*w)}g.computeVertexNormals();return g};
+/* моделі світів: сітки у w-*.json, спільна текстура у w-*.jpg. Доки світ не завантажився, рівень складено з простих фігур */
+const PK={},PW={},dec=(t,A)=>new A(Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer);
+const pack=id=>PW[id]||(PW[id]=Promise.all([fetch('w-'+id+'.json').then(r=>{if(!r.ok)throw r.status;return r.json()}),new T.TextureLoader().loadAsync('w-'+id+'.jpg')]).then(([j,tex])=>{tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;const g={};
+ for(const k in j){const d=j[k],o=g[k]=new T.BufferGeometry();o.setAttribute('position',new T.BufferAttribute(Float32Array.from(dec(d.p,Int16Array),x=>x/32767*1.2),3));o.setAttribute('normal',new T.BufferAttribute(dec(d.m,Int8Array),4,true));o.setAttribute('uv',new T.BufferAttribute(dec(d.u,Uint16Array),2,true));o.setIndex(new T.BufferAttribute(dec(d.i,Uint16Array),1));o.userData={keep:true,top:d.b[1][1]}}
+ return PK[id]={g,tex,base:mat('#fff',10,0,{tex}),brass:mat('#fff',10,.14,{tex,hg:1}),goal:mat('#fff',10,.42,{tex,hg:1}),haze:(q=>(q.uniforms.act.value=.62,q))(mat('#fff',10,0,{tex})),mist:(q=>(q.uniforms.act.value=.34,q))(mat('#fff',10,0,{tex}))}}).catch(e=>{delete PW[id];throw e}));
+/* камінь-модель: [назва, ширина, висота]. Верх завжди на y=0 */
+const STONE={block:['slab',1.1,1.6],column:['column',1.72,1.72],crystal:['block',1.22,1.22],stump:['stump',1.62,1.62]};
+/* колона потрібної висоти: тягнеться лише стовбур, капітель і база лишаються як є */
+const tall=(g,k,h)=>{const a=.3,b=.58,H0=g.userData.top,q=(h/k-H0)/(b-a);if(q<=0)return g;const o=g.clone();o.userData={top:h/k};const p=o.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);p.setY(i,y<a?y:y<b?a+(y-a)*(1+q):y+(b-a)*q)}return o};
+const RING=new T.PlaneGeometry(1.5,1.5);let L,lv,H,cells,world,bells,sing,gate,G;
+/* підсвічує перший крок на першому рівні */
+const marker=mesh(new T.RingGeometry(.3,.37,40),new T.MeshBasicMaterial({transparent:true,depthWrite:false,side:T.DoubleSide}),0,0,0,s);marker.rotation.x=-Math.PI/2;marker.renderOrder=3;marker.visible=false;
+const key=(c,r)=>c+','+r,pos=(c,r)=>new T.Vector3((c-2)*S,r*TH[L.id].rise,((H-1)/2-r)*S);
+let P=0,pulses=[];
+function pulse(from,w,Rr,warm=0,chain=null){U.o.value[P].set(from.x,from.y+.2,from.z,0);U.q.value[P].set(w,Rr,warm);pulses[P]={x:from.x,z:from.z,r:0,R:Rr,chain,done:new Set()};P=(P+1)%N}
+
+function build(i,keep){lv=i;L=LV[i];H=L.map.length;const M=PK[L.id],was=keep&&cells;if(!M)pack(L.id).then(()=>lv===i&&build(i,true)).catch(()=>{});
+ const put=(n,x,y,z,k=1,o={})=>{const q=mesh(M.g[n],o.mt||M.base,x,y,z,o.par||world);q.scale.set(k,k*(o.sy||1),k);q.rotation.y=o.ry||0;return q};
+ const stone=(x,y,z,k,h,ry,par,mt,nm)=>{const[n,w,t]=STONE[th.cell],b=new T.Group(),src=M.g[nm||n],g=th.cell==='column'?tall(src,w,h):src,q=mesh(g,mt||M.base,0,-g.userData.top*t,0,b);q.scale.set(w*k,t,w*k);q.rotation.y=ry;b.position.set(x,y,z);par.add(b);return b};
+ const th=TH[L.id],round=th.cell!=='block';document.documentElement.dataset.w=L.id;BG.set(th.bg);document.querySelector('meta[name=theme-color]').content=th.bg;R.setClearColor(BG,1);U.wc.value.set(th.wave);U.sc.value.set(th.sea);U.ms.value.set(th.moss);U.fc.value.set(th.foam);U.tn.value.set(...th.tint);m.stone.uniforms.c.value.set(th.stone);m.rock.uniforms.c.value.set(th.rock);marker.material.color.set(th.wave);if(world){root.remove(world);world.traverse(o=>o.geometry&&!o.geometry.userData.keep&&o.geometry.dispose());rings.clear()}world=new T.Group();root.add(world);cells=new Map();bells=[];sing=[];G={start:null,goal:null,home:null};
+ L.map.forEach((line,j)=>[...line].forEach((ch,c)=>{const r=H-1-j,p=pos(c,r),k=key(c,r);if(ch==='.')return;
+  const foam=(x,z,k=1)=>{const o=mesh(RING,round?m.ringO:m.ring,x,SEA+.006,z,rings);o.rotation.x=-Math.PI/2;o.scale.setScalar(k);o.renderOrder=2};
+  if(ch==='B'){const g=new T.Group();g.position.copy(p);world.add(g);if(M)stone(0,-.07,0,.72,p.y+.75,hash(c)*6,g);else{const q=mesh(cellGeo(th.cell,p.y+.9,c+r*7),th.cell==='stump'?m.stump:m.stone,0,-.07,0,g);q.scale.set(.7,1,.7)}foam(p.x,p.z,.74);
+   const b=M?put('bell',0,-.07,0,.74,{par:g,mt:M.brass,ry:TH[L.id].yaw}):mesh(lathe(BELL),m.bell,0,-.07,0,g);if(!M)mesh(new T.TorusGeometry(.05,.016,8,16),m.bell,0,.47,0,b);bells.push({c,r,p,b,ring:0});return}
+  const h=p.y+.9,sg=ch==='~',mt=sg?M?mat('#fff',11,0,{tex:M.tex}):mat(th.sing,2):null,turn=th.cell==='block'?Math.round(hash(c*3+r*5)*4)*Math.PI/2:th.cell==='crystal'?Math.round(hash(c*3+r*5)*6)*Math.PI/3:hash(c*3+r*5)*6.28,b=M?stone(p.x,p.y,p.z,1,h,turn,world,mt,sg&&'singing'):mesh(cellGeo(th.cell,h,c*3+r*11),sg?mt:th.cell==='stump'?m.stump:m.stone,p.x,p.y,p.z,world);
+  if(!M&&th.cell==='crystal'&&!sg)for(let q=0;q<3;q++){const a=hash(c*5+r*3+q)*6.28,o=mesh(new T.ConeGeometry(.05+hash(q+c)*.05,.2+hash(q*3+r)*.28,6),m.rock,p.x+Math.cos(a)*.47,.0,p.z+Math.sin(a)*.47,world);o.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5)}const cell={c,r,p,b,mt,sing:sg,until:-1,y:0};cells.set(k,cell);if(sg){const o=was&&was.get(k);cell.until=o?o.until:-1;cell.y=o?o.y:DEEP;sing.push(cell)}else foam(p.x,p.z);
+  if(ch==='S')G.start=[c,r];if(ch==='L')G.home=[c,r];
+  if(ch==='G'){G.goal=k;gate=new T.Group();gate.position.set(p.x,p.y,p.z-S*1.06);world.add(gate);gate.h=.8;if(M){const G0={par:gate},hang=(n,y,z,k)=>{const a=new T.Group();a.position.set(0,y,z);gate.add(a);put(n,0,n==='bell'?-M.g.bell.userData.top*k:0,0,k,{par:a,mt:M.goal});return a};
+    if(i===0){put('altar',0,-.43,-.2,1.9,G0);put('pillar',0,-.5,-1.27,1.75,{par:gate,sy:1.22});const a=hang('hung',1.3,-.47,1.15);a.children[0].rotation.y=-Math.PI/2;put('arm',0,1.3,-.47,1.15,{par:gate,ry:-Math.PI/2});gate.q=a;gate.h=1.5;foam(p.x,p.z-S*1.06-.5,1.6)}
+    if(i===1){stone(0,.1,0,1.34,p.y+1,0,gate);put('arch',0,.08,0,1.5,{par:gate,ry:th.yaw});gate.q=hang('bell',1.13,0,.72);gate.q.rotation.order='YXZ';gate.q.rotation.y=th.yaw;gate.h=1.45;foam(p.x,p.z-S*1.06,1.3)}
+    if(i===2){stone(0,.02,0,1.08,p.y+.9,0,gate);put('carch',-.25,-.55,-.62,3.1,{par:gate,ry:.42});gate.q=hang('bell',.86,0,.82);gate.h=1.3;foam(p.x,p.z-S*1.06,1.2)}
+    if(i===3){stone(0,.06,0,1.1,p.y+.9,1,gate);put('log',0,-.6,-.95,3.5,{par:gate,sy:1.35,ry:-.12});gate.q=hang('bell',.9,0,.82);gate.h=1.1;foam(p.x,p.z-S*1.06,1.2)}return}
+   if(round){const q=mesh(cellGeo(th.cell,p.y+1.05,9),th.cell==='stump'?m.stump:m.stone,0,.14,0,gate);q.scale.set(1.3,1,1.3)}else{mesh(chip(1.5,1,1.14,5,5),m.stone,0,-.36,0,gate);mesh(chip(.95,.5,.34,8,3,.05,.03),m.stone,0,-.18,.66,gate)}foam(p.x,p.z-S*1.06,1.3);
+   const q=mesh(lathe(BELL.map(a=>[a[0]*1.45,a[1]*1.45])),m.goal,0,.13,-.05,gate);mesh(new T.TorusGeometry(.07,.024,8,18),m.goal,0,.66,0,q);gate.q=q}}));
+ // краєвид: видно лише у хвилі
+ const z=H/2*S,far=(n,x,zz,k,ry=0,o={})=>put(n,x,SEA-(o.dip||.12),zz,k,{ry,...o}),foam=(x,zz,k)=>{const o=mesh(RING,round?m.ringO:m.ring,x,SEA+.006,zz,rings);o.rotation.x=-Math.PI/2;o.scale.setScalar(k);o.renderOrder=2};
+ const pillar=(x,zz,h,sd,w=.78)=>{const o=mesh(chip(w,h,w,sd,3,.08,.06),mat('#8d8a7c',4,0,{hg:h*.16}),x,SEA+h/2-.25,zz,world);mesh(chip(w+.26,.5,w+.26,sd+3,3,.06,.04),m.rock,x,SEA+.02,zz,world);foam(x,zz,w*1.18);return o};
+ const wall=(x,zz,dx,n,sd)=>{for(let j=0;j<n;j++){const h=.95-j*.15;mesh(chip(.62,h,.62,sd+j,3,.05,.05),m.rock,x+dx*j*.6,SEA+h/2-.3,zz+j*.12,world)}};
+ // кістяк кита: хребці, відростки й ребра, що йдуть у воду
+ const whale=(x,zz,ry,k,n=7)=>{const g=new T.Group();g.position.set(x,SEA,zz);g.rotation.y=ry;g.scale.setScalar(k);world.add(g);
+  for(let j=0;j<n;j++){const f=j/(n-1),Y=1.55+Math.sin(f*2.4+.35)*.75,X=j*.62,w=1.25*Math.sin(f*2.3+.55)+.25;const v=mesh(chip(.46,.42,.44,j+2,2,.07,.05),m.bone,X,Y,0,g);v.rotation.z=.25-f*.5;const sp=mesh(chip(.16,.62-f*.22,.14,j+9,2,.03,.03),m.bone,X-.04,Y+.42,0,g);sp.rotation.z=.22-f*.3;
+   for(const d of[-1,1]){if(j===1&&d===1)continue;const cv=new T.CatmullRomCurve3([[X,Y,d*.12],[X,Y-.02,d*w*.62],[X,Y*.62,d*w],[X,.2,d*w*.92],[X,-.4,d*w*.78]].map(a=>new T.Vector3(...a)));mesh(new T.TubeGeometry(cv,12,.115-f*.03,4),m.bone,0,0,0,g)}}};
+ if(M&&i===0){far('ribs',-.2,-z-3.7,6.6,-.95,{sy:1.25,dip:.35});far('pillar',-3.7,-z+1,2.7,.25,{dip:.4});far('pillar',3.9,-z+2.3,2.1,-.35,{dip:.35});far('pillar',3.7,z-.5,1.25,-.2,{dip:.3});far('stairs',-3.9,z-1.5,2,.9,{dip:.3});far('stairs',4.5,-z-1.3,2.3,-.7,{dip:.3});foam(-3.7,-z+1,1.25);foam(3.9,-z+2.3,1);foam(3.7,z-.5,.65)}
+ if(!M&&i===0){whale(-2.6,-z-1.9,.62,1.1);pillar(-3.9,-z+.9,2.5,3);pillar(4.1,-z+2.4,1.9,6);pillar(4.2,z-.4,1.1,8,.6);wall(-5.6,z-2.2,1,4,4)}
+ // храм над хмарами: гори, арки й велетенський дзвін
+ if(M&&i===1){far('arch',1.9,-z-3,5.6,-.42,{dip:1,mt:M.mist});far('arch',-4.3,-z+2.4,3.6,.95,{dip:.5,mt:M.mist});far('fallen',4.2,.4,2.7,.75,{dip:.35});far('fallen',-3.5,z-.4,1.7,-1,{dip:.3});far('pine',3.7,-z+1.3,2.6,-.3,{dip:.45});far('pine',-4,z-3.2,2.2,.5,{dip:.4});far('peak',-4.6,-z-6,8,.4,{sy:1.1,dip:.6,mt:M.haze});far('peak',6.4,-z-5.6,8.5,1.7,{sy:1.15,dip:.6,mt:M.haze});far('peak',9,-z-1,6,.9,{dip:.6,mt:M.haze});far('peak',-8.4,-z-1,5.5,2.4,{dip:.6,mt:M.haze})}
+ if(!M&&i===1){const peak=(x,zz,h,w,sd)=>{const g=new T.ConeGeometry(w,h,7,5),p=g.attributes.position;for(let j=0;j<p.count;j++){const y=p.getY(j);if(y<h/2-.01){const e=(hash(Math.round(p.getX(j)*40)+Math.round(p.getZ(j)*40)*3+sd)-.5)*.34*w;p.setX(j,p.getX(j)+e*.6);p.setZ(j,p.getZ(j)-e*.5);p.setY(j,y+e*.5)}}mesh(g,m.rock,x,SEA+h/2-.5,zz,world)};
+  const arch=(x,zz,h,w,ry,bell)=>{const g=new T.Group();g.position.set(x,SEA,zz);g.rotation.y=ry;world.add(g);for(const d of[-1,1])mesh(cellGeo('column',h,d+2),m.stone,d*w,h-.3,0,g);const n=9;for(let j=0;j<n;j++){const a=Math.PI*(j+.5)/n,b=mesh(chip(.62,w*.42,.7,j,2,.05,.03),m.stone,Math.cos(a)*w,h-.3+Math.sin(a)*w+.12,0,g);b.rotation.z=a}
+   if(bell){const b=mesh(lathe(BELL.map(a=>[a[0]*3.4,a[1]*3.4])),m.big,0,h-.35,0,g);b.scale.setScalar(1)}};
+  arch(-.2,-z-3.1,4.6,1.7,.35,1);arch(-4.6,-z+2.2,2.9,1,.95);arch(4.7,z-1.6,1.4,.85,-.3);peak(-5.4,-z-5,6.4,2.6,1);peak(4.6,-z-5.4,7.6,3,2);peak(8,-z-1,4.4,2.2,5);peak(-7.6,-z+.4,3.6,1.9,8)}
+ // печера кристалів
+ if(M&&i===2){far('cluster',-3.7,-z+1.4,3.4,.4,{dip:.3});far('cluster',-1.3,-z-2.2,5,1.7,{dip:.4});far('cluster',3.3,-z-2.4,3.9,3.1,{dip:.35});far('cluster',4.4,-z+3,2.3,.9,{dip:.25});far('cluster',-4.1,z-3.1,1.7,2.2,{dip:.2});far('cluster',-3,z+.1,1.1,4,{dip:.15});far('shell',3.9,z-2.2,1.7,-.3,{dip:.2});far('shell',-3.7,-.6,1.5,.6,{dip:.2});far('carch',-4.4,-z-2.6,5,.7,{dip:.3})}
+ if(!M&&i===2){const cluster=(x,zz,k,n,sd)=>{for(let j=0;j<n;j++){const a=j/n*6.28+sd,q=j?hash(j+sd):0,h=k*(j?.45+q*.5:1),o=new T.Group();o.position.set(x+(j?Math.cos(a)*k*.17:0),SEA-.2,zz+(j?Math.sin(a)*k*.17:0));o.rotation.set(j?Math.sin(a)*.42:0,0,j?-Math.cos(a)*.42:.06);world.add(o);const w=k*.095*(1.2-q*.4);mesh(new T.CylinderGeometry(w,w*.85,h,6),m.rock,0,h/2,0,o);mesh(new T.ConeGeometry(w,w*2.1,6),m.rock,0,h+w*1.05,0,o)}};
+  cluster(-3.9,-z+1.4,3.3,7,1);cluster(-1.2,-z-1.7,4.4,8,2);cluster(2.7,-z-2.6,3.4,7,4);cluster(4.6,-z+3,2,6,3);cluster(-4.5,z-3,1.5,5,6);cluster(3.6,z-.6,1.2,5,8);cluster(-3.2,z+.2,.9,5,9)}
+ // болотяний ліс велетенських рослин
+ if(M&&i===3){far('tree',-3.5,-z+.9,5.6,.25,{dip:.3});far('tree',3.7,-z-.2,6.4,-.4,{dip:.3});far('tree',-.4,-z-3.6,8,.1,{dip:.35});far('tree',-5.8,-z-3,6.4,1.2,{dip:.3});far('lily',-.1,.55,1,.4,{dip:.05});far('lily',-.62,-.7,.55,2,{dip:.04});far('lily',.78,1.2,.5,4,{dip:.04});far('shroom',.72,-.2,.72,-.2,{dip:.14});far('lily',-3.7,z-1.6,1.3,1,{dip:.06});far('lily',-2.9,z-.3,.75,3,{dip:.05});far('lily',4,z-1.2,1.15,5,{dip:.06});far('shroom',3.35,1.5,1.3,-.3,{dip:.2});far('shroom',-3.3,.7,1,.5,{dip:.2});far('fern',3.4,-1.2,1.5,.6,{dip:.12});far('fern',-3.3,-.8,1.4,2,{dip:.12});far('fern',-3.3,2.3,1.1,1,{dip:.1})}
+ if(!M&&i===3){const tree=(x,zz,h,w,sd)=>{const pr=[];for(let j=0;j<=10;j++){const f=j/10;pr.push([w*(.5+.75*Math.pow(1-f,4)+.12*Math.sin(f*7+sd)*.4),f*h])}const g=lathe(pr,22),p=g.attributes.position;for(let j=0;j<p.count;j++){const X=p.getX(j),Y=p.getY(j),Z=p.getZ(j),a=Math.atan2(Z,X),f=1+.28*Math.pow(Math.max(0,1-Y/h*2.2),2)*Math.cos(a*5+sd);p.setX(j,X*f+Math.sin(Y*.6+sd)*.12*Y);p.setZ(j,Z*f)}g.computeVertexNormals();mesh(g,m.bark,x,SEA-.2,zz,world);
+   const tx=x+Math.sin(h*.6+sd)*.12*h;for(let j=0;j<8;j++){const o=mesh(leafGeo(1.7+hash(j+sd)*.7,.42,1.5),m.leaf,tx,SEA+h-.35,zz,world);o.rotation.set(0,j/8*6.28+sd,.35+hash(j*3+sd)*.35)}foam(x,zz,w*2.3)};
+  const pad=(x,zz,k,a)=>{const g=new T.CircleGeometry(k,28,.25,5.8);g.rotateX(-Math.PI/2);mesh(g,m.leaf,x,SEA+.03,zz,world).rotation.y=a},shroom=(x,zz,k)=>{mesh(lathe([[.1*k,0],[.07*k,.4*k],[.09*k,.62*k]],14),m.stem,x,SEA-.05,zz,world);const c=mesh(new T.SphereGeometry(.34*k,24,12,0,6.29,0,1.65),m.cap,x,SEA+.5*k,zz,world);c.scale.y=.75;for(let j=0;j<6;j++){const a=j*1.1+k,t=.45+.5*hash(j+k);mesh(new T.SphereGeometry(.045*k,8,6),m.stem,x+Math.cos(a)*Math.sin(t)*.34*k,SEA+.5*k+Math.cos(t)*.255*k,zz+Math.sin(a)*Math.sin(t)*.34*k,world)}};
+  tree(-3.7,-z+.6,4.6,.62,1);tree(3.9,-z-.4,5.4,.72,3);tree(.3,-z-3.4,6.2,.8,5);tree(-5.6,-z-3,5,.7,7);pad(0,.3,.62,.4);pad(-.55,-.62,.34,2);pad(.75,1.05,.3,4);pad(-3.9,z-1.6,.7,1);pad(-3.2,z-.4,.4,3);pad(4.2,z-1.3,.6,5);shroom(3.9,1.2,1.5);shroom(4.5,.3,1);shroom(-4,.9,1.2);shroom(-3.6,1.9,.7)}
+ $('name').textContent=L.name;LV.forEach((x,j)=>$('t-'+x.id).setAttribute('aria-pressed',j===i));if(!keep)reset();fit()}
+
+/* ---------- стан гри ---------- */
+let last=0,stop;let cell,from,to,k,buf,state,ft,safe,voices,falls,script,wait,clock=0,idle,touched,lc,lf,lt,lk,lpath,said='',steps,quiet,told;
+const intro=()=>L.id==='voice'&&!voices&&!script;
+let tt,tc,rest=0;const read=x=>Math.min(6500,1700+x.length*52);
+const say=x=>{if(x===said)return;said=x;clearTimeout(tt);if(x){$('say').textContent=x;tt=setTimeout(()=>say(''),read(x))}$('toast').classList.toggle('on',!!x)};
+/* назва світу на початку рівня; коли вона зникне, спливе перша підказка */
+const card=on=>{clearTimeout(tc);$('card').classList.toggle('on',on);if(on)tc=setTimeout(()=>{card(false);if(state==='play'&&!voices&&!steps&&!script)say(L.hint)},read(L.text)*.75)};
+const count=()=>{$('count').textContent=X.count(voices,falls);$('count').hidden=state!=='won'};
+function reset(again){cell=[...G.start];from=to=pos(...cell);k=1;buf=null;state='play';ft=0;safe=[...cell];voices=falls=0;script=null;wait=0;idle=0;touched=false;hero.rotation.y=-Math.PI/3+TH[L.id].yaw;hero.visible=true;steps=quiet=0;told=false;$('voice').className='first';$('text').textContent=L.text;rest=0;
+ lc=G.home&&[...G.home];lpath=[];lk=1;lis.visible=!!lc;if(lc)lf=lt=pos(...lc);for(const c of sing)c.until=-1;U.o.value.forEach(o=>o.w=999);pulses=[];
+ $('next').hidden=true;$('voice').hidden=false;said='~';say(again?L.hint:'');card(!again);count();if(!intro())pulse(from,.9,2)}
+const route=(a,b)=>{const goal=key(...b),seen=new Map([[key(...a),null]]),qu=[a];while(qu.length){const c=qu.shift();if(key(...c)===goal){const r=[];for(let x=c;x&&key(...x)!==key(...a);x=seen.get(key(...x)))r.unshift(x);return r}
+  for(const[x,y]of[[-1,0],[0,-1],[1,0],[0,1]]){const n=[c[0]+x,c[1]+y],kk=key(...n),q=cells.get(kk);if(q&&!q.sing&&!seen.has(kk)){seen.set(kk,c);qu.push(n)}}}return[]};
+function call(){if(state!=='play')return;const first=intro();audio();snd.voice();voices++;quiet=0;$('voice').className='';card(false);count();pulse(hero.position,1,L.R,0,new Set());if(first)say(X.learnt);else if(said===X.forgot)say('');
+ const c=cells.get(key(...cell));if(c&&!c.sing)safe=[...cell];if(lc){lpath=route(lc,cell);if(lpath.length){snd.hum();say(X.lisHear)}}}
+function go(dc,dr){if(state!=='play')return;if(k<1){buf=[dc,dr];return}audio();const n=[cell[0]+dc,cell[1]+dr];hero.rotation.y=dc?(dc>0?0:Math.PI):(dr>0?Math.PI/2:-Math.PI/2);from=pos(...cell);to=pos(...n);cell=n;k=0;steps++;quiet=0;card(false);if(said===L.hint||said===X.learnt)say('')}
+function drop(msg){state='fall';ft=0;falls++;count();snd.fall();say(msg)}
+function land(){const c=cells.get(key(...cell));if(!c||(c.sing&&c.until<clock)){drop(c?X.asleep:X.water);return}
+ snd.step(cell[1],TH[L.id]);pulse(to,.32,1.5);if(key(...cell)===G.goal){state='won';script=null;snd.win();snd.bell();pulse(to,1.1,14,1);const last=lv===LV.length-1;say(last?X.last:X.win);count();$('voice').hidden=true;$('next').hidden=false;$('next').setAttribute('aria-label',last?X.replay:X.next)}}
+
+function tick(dt){clock+=dt;U.t.value=clock;
+ pulses.forEach((p,i)=>{if(!p)return;p.r+=dt*SPEED;U.o.value[i].w=p.r;if(!p.chain)return;
+  for(const b of bells){const d=Math.hypot(b.p.x-p.x,b.p.z-p.z);if(d<=p.R&&p.r>=d&&!p.chain.has(b)){p.chain.add(b);b.ring=1;snd.bell();pulse(b.p,1,3.6,1,p.chain)}}
+  for(const c of sing){const d=Math.hypot(c.p.x-p.x,c.p.z-p.z);if(d<=p.R&&p.r>=d&&!p.done.has(c)){p.done.add(c);if(c.until<clock)snd.rise();c.until=clock+AWAKE}}});
+ for(const b of bells){b.ring=Math.max(0,b.ring-dt*.5);b.b.rotation.z=Math.sin(clock*11)*.5*b.ring}
+ for(const c of sing){const up=c.until>clock,left=c.until-clock;c.mt.uniforms.act.value+=((up?(left<1?.5+.5*Math.sin(clock*22):1):0)-c.mt.uniforms.act.value)*Math.min(1,dt*10);c.y+=((up?0:DEEP)-c.y)*Math.min(1,dt*(up?9:4));c.b.position.y=c.p.y+c.y;c.b.position.x=c.p.x+(up&&left<1?Math.sin(clock*45)*.025:0)}
+ // поки героя не навчили гукати, він тихо «дихає» колами; згодом гра нагадує, що голос можна подати знову
+ if(state==='play'&&!script){idle+=dt;if(intro()){if(idle>1.7){idle=0;pulse(hero.position,.75,1.05)}}else if(!touched&&idle>5.5){idle=0;pulse(hero.position,.9,2)}
+  if(k===1&&(rest+=dt)>13){rest=0;if(!said&&!$('card').classList.contains('on'))say(voices&&steps?X.forgot:L.hint)}
+  if(voices&&steps&&k===1&&(quiet+=dt)>5&&!told){told=true;say(X.forgot);$('voice').className='first'}}
+ marker.visible=L.id==='voice'&&voices>0&&!steps&&!script&&state==='play';if(marker.visible){const p=pos(cell[0],cell[1]+1);marker.position.set(p.x,p.y+.04,p.z);marker.scale.setScalar(1+.14*Math.sin(clock*4.5));marker.material.opacity=.65+.35*Math.sin(clock*4.5)}
+ if(state==='play'){
+  if(script&&k===1&&(wait-=dt)<=0){const a=script.shift();if(!a)script=null;else if(a==='V')call();else if({U:1,D:1,L:1,R:1}[a]){go(...{U:[0,1],D:[0,-1],L:[-1,0],R:[1,0]}[a]);wait=.06}else wait=+a}
+  if(k<1){k=clamp(k+dt*3.2);if(k===1)land()}
+  const c=cells.get(key(...cell));if(state==='play'&&k===1&&c&&c.sing&&c.until<clock)drop(X.sank);
+  if(state==='play'&&k===1&&buf){const b=buf;buf=null;go(...b)}}
+ hero.position.lerpVectors(from,to,ease(k));let y=Math.sin(k*Math.PI)*.17;const on=cells.get(key(...cell));if(on&&k===1)y+=on.y;
+ if(state==='fall'){const f0=ft;ft+=dt;y=-ft*ft*9;if(f0<.22&&ft>=.22)pulse(to,.7,1.7);if(ft>.62){state='play';script=null;buf=null;k=1;if(G.caught){G.caught=false;safe=[...G.start];lc=[...G.home];lpath=[];lk=1;lf=lt=pos(...lc)}cell=[...safe];from=to=pos(...cell);hero.position.copy(from);y=0;pulse(from,.5,1.8)}}
+ hero.position.y+=y;hb.rotation.z=state==='won'?Math.sin(clock*7)*.07:0;{const w=k<1?Math.sin(k*Math.PI*2)*.7:0;legs[0].rotation.z=w;legs[1].rotation.z=-w;arms[0].rotation.z=-w*.5;arms[1].rotation.z=w*.5;hb.position.y=k<1?0:Math.sin(clock*2.2)*.008}U.hold.value+=((state==='won'?1:0)-U.hold.value)*Math.min(1,dt*(state==='won'?1.5:9));U.he.value.copy(hero.position);if(gate)gate.q.rotation.z=state==='won'?Math.sin(clock*7)*.4:0;
+ if(lc){if(lk===1&&lpath.length&&state==='play'){const n=lpath.shift();lf=pos(...lc);lt=pos(...n);lc=n;lk=0}if(lk<1)lk=clamp(lk+dt*1.8);lis.position.lerpVectors(lf,lt,ease(lk));lis.position.y+=Math.abs(Math.sin(lk*Math.PI))*.08;lis.scale.y=1+Math.sin(clock*1.7)*.018;ears.forEach((e,i)=>e.rotation.z=(i?-1:1)*(Math.sin(clock*1.1)*.05-(lpath.length||lk<1?.22:0)));
+  if(lk<1)lis.rotation.y=Math.atan2(lt.x-lf.x,lt.z-lf.z);if(state==='play'&&lis.position.distanceTo(hero.position)<.62){G.caught=true;drop(X.caught)}}
+ {const g=state==='won'?1:0;if(Math.abs(view.c-g)>.001){view.c+=(g-view.c)*Math.min(1,dt*(g?.9:7));look(ease(clamp(view.c)))}}U.le.value.copy(lis.position);if(!lc)U.le.value.y=-9;walk('hero',k<1,dt,2.3,.42);walk('lis',lk<1,dt,1.7,.9);draw()}
+
+/* спершу світ догори дриґом (відображення), тоді напівпрозора вода і справжній світ */
+R.autoClear=false;R.setClearColor(BG,1);
+function draw(){R.clear();root.scale.y=-1;root.position.y=2*SEA;U.flip.value=1;sea.visible=rings.visible=false;R.render(s,cam);root.scale.y=1;root.position.y=0;U.flip.value=0;sea.visible=rings.visible=true;R.clearDepth();R.render(s,cam)}
+/* ---------- керування ---------- */
+/* кадр рахується з усіх каменів рівня, тож форма й поворот можуть бути будь-якими */
+const view={D:20,c:0,t:new T.Vector3()};
+function look(c){const h=TH[L.id],D=view.D*(1+.32*c),e=h.el-.09*c,sy=Math.sin(h.yaw),cy=Math.cos(h.yaw),t=view.t.clone().add(new T.Vector3(-sy*1.6*c,.75*c,-cy*1.6*c));cam.position.set(t.x+sy*Math.cos(e)*D,t.y+Math.sin(e)*D,t.z+cy*Math.cos(e)*D);cam.lookAt(t);cam.updateMatrixWorld()}
+function fit(){const e=$('c').parentElement,w=e.clientWidth,h=e.clientHeight;if(!w||!h||!L)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();const pts=[],add=(p,q,y)=>{for(const x of[-q,q])for(const z of[-q,q])for(const u of[-.25,y])pts.push(new T.Vector3(p.x+x,p.y+u,p.z+z))};
+ for(const c of cells.values())add(c.p,.54,0);add(pos(...G.start),.2,1);for(const b of bells)add(b.p,.3,.62);add(gate.position,.62,gate.h);if(G.home)add(pos(...G.home),.3,1.35);
+ view.t.set(0,.2,0);view.D=18;const top=1-2*($('top').getBoundingClientRect().bottom)/h,bot=-1+2*(h-$('hud').getBoundingClientRect().top+20)/h,mid=(top+bot)/2,k=Math.tan(cam.fov*Math.PI/360),rt=new T.Vector3(),up=new T.Vector3();for(let n=0;n<14;n++){look(0);const b=[9,-9,9,-9];for(const p of pts){const q=p.clone().project(cam);b[0]=Math.min(b[0],q.x);b[1]=Math.max(b[1],q.x);b[2]=Math.min(b[2],q.y);b[3]=Math.max(b[3],q.y)}
+  rt.setFromMatrixColumn(cam.matrixWorld,0);up.setFromMatrixColumn(cam.matrixWorld,1);view.t.addScaledVector(rt,(b[0]+b[1])/2*k*view.D*cam.aspect).addScaledVector(up,((b[2]+b[3])/2-mid)*k*view.D);view.D*=Math.max((b[1]-b[0])/2/.94,(b[3]-b[2])/(top-bot)/.98)}look(ease(clamp(view.c)));if(last)draw()}
+const act=()=>{touched=true;script=null;rest=0},setHash=()=>history.replaceState(null,'',(lang==='ru'?'#ru-':'#')+LV[lv].id),open=i=>{lv=i;setHash();$('sheet').close();$('c').style.opacity=0;clearTimeout(open.t);open.t=setTimeout(()=>{build(i);$('c').style.opacity=1},240)};
+$('menu').onclick=()=>$('sheet').showModal();$('close').onclick=()=>$('sheet').close();$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').close()};
+LV.forEach((x,i)=>$('t-'+x.id).onclick=()=>open(i));
+const byHash=()=>Math.max(0,LV.findIndex(x=>x.id===parse().id));addEventListener('hashchange',()=>{paint(parse().ru?'ru':'uk');build(byHash())});
+/* мову можна змінити посеред рівня: гра не скидається */
+function paint(l){const old=X,hint=L&&said===L.hint,key=Object.keys(old).find(k=>old[k]===said);lang=l;X=TX[l];LV.forEach((x,i)=>{[x.name,x.text,x.hint]=x.tx[l];const b=$('t-'+x.id),q=document.createElement('i'),t=document.createElement('span');q.style.cssText='--b:'+TH[x.id].stone;q.style.backgroundImage='url(t-'+x.id+'.jpg)';t.textContent=x.name;b.replaceChildren(q,t)});
+ document.documentElement.lang=l;document.title=X.title;$('lvh').textContent=X.levels;$('c').setAttribute('aria-label',X.canvas);$('voice').setAttribute('aria-label',X.voice);$('menu').setAttribute('aria-label',X.menu);$('close').setAttribute('aria-label',X.close);$('again').setAttribute('aria-label',X.again);$('tip').setAttribute('aria-label',X.tip);$('solve').textContent=X.solve;$('mute').setAttribute('aria-label',muted?X.off:X.on);$('lang').textContent=X.other;$('lang').lang=X.otherL;$('lang').setAttribute('aria-label',X.otherA);
+ if(L){$('name').textContent=L.name;$('text').textContent=L.text;$('next').setAttribute('aria-label',lv===LV.length-1?X.replay:X.next);if(hint)say(L.hint);else if(key)say(X[key]);count()}}
+$('lang').onclick=()=>{paint(lang==='uk'?'ru':'uk');setHash();try{localStorage.setItem('echo-lang',lang)}catch(e){}};
+$('voice').onclick=()=>{act();call()};$('again').onclick=()=>{audio();reset(true)};$('tip').onclick=()=>{audio();rest=0;if(state!=='play')return;card(false);said='';say(L.hint)};$('next').onclick=()=>open((lv+1)%LV.length);
+$('solve').onclick=()=>{$('sheet').close();audio();reset(true);touched=true;script=L.sol.split(' ');say(X.watch)};
+$('mute').onclick=()=>{muted=!muted;audio();if(out)out.gain.value=muted?0:.5;$('mute').setAttribute('aria-label',muted?X.off:X.on);$('mute').setAttribute('aria-pressed',muted)};
+const C=$('c'),DIRS=[[0,1],[0,-1],[-1,0],[1,0]];let down=null;
+/* сусідні камені на екрані: так дотики, змахи й стрілки працюють за будь-якого повороту камери */
+const scr=p=>{const q=p.clone().project(cam);return[(q.x+1)/2*C.clientWidth,(1-q.y)/2*C.clientHeight]},near=()=>{const o=scr(pos(...cell));return DIRS.map(d=>{const p=scr(pos(cell[0]+d[0],cell[1]+d[1]));return{d,p,v:[p[0]-o[0],p[1]-o[1]]}})};
+const toward=(x,y)=>{let b,m=-9;for(const n of near()){const q=(n.v[0]*x+n.v[1]*y)/Math.hypot(...n.v);if(q>m){m=q;b=n.d}}go(...b)};
+C.onpointerdown=e=>{down=[e.clientX,e.clientY];C.setPointerCapture(e.pointerId)};C.onpointercancel=()=>down=null;
+C.onpointerup=e=>{if(!down)return;const mx=e.clientX-down[0],my=e.clientY-down[1];down=null;if(state!=='play')return;act();if(intro()){call();return}
+ const l=Math.hypot(mx,my);if(l>26){toward(mx/l,my/l);return}
+ const b=C.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,ns=near(),o=scr(pos(...cell)),size=ns.reduce((a,n)=>a+Math.hypot(...n.v),0)/4;let best=null,m=Math.hypot(x-o[0],y-o[1]);for(const n of ns){const q=Math.hypot(x-n.p[0],y-n.p[1]);if(q<m){m=q;best=n.d}}
+ if(m>size*.95)say(X.far);else if(best)go(...best);else call()};
+addEventListener('keydown',e=>{if($('sheet').open)return;const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();if(!e.repeat){act();if(intro())call();else toward(...d)}}else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();act();call()}});
+stop=false;const loop=n=>{if(stop)return;const dt=Math.min(.05,(n-last)/1000);last=n;tick(dt);requestAnimationFrame(loop)};
+new ResizeObserver(fit).observe(C.parentElement);{let had=false;new MutationObserver(()=>{const b=!!document.getElementById('nl-badge-frame');if(b!==had){had=b;fit()}}).observe(document.documentElement,{childList:true,subtree:true})}paint(lang);build(byHash());
+$('fail').hidden=false;const start=()=>{if($('fail').hidden)return;$('fail').hidden=true;reset();requestAnimationFrame(loop)};
+Promise.allSettled([load('hero',hero,Math.PI/2,1,.86,0),load('lis',lis,0,.84,.2,1.6),pack(L.id)]).then(async()=>{start();for(let j=1;j<LV.length;j++)try{await pack(LV[(lv+j)%LV.length].id)}catch(e){}});setTimeout(start,9000);
+}}
+</script></body></html>
