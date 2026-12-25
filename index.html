@@ -44,20 +44,22 @@ dialog{border:0;margin:auto auto 0;width:min(440px,100vw);max-width:100vw;max-he
 dialog[open]{animation:up .3s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{transform:translateY(60%);opacity:0}}
 dialog::backdrop{background:color-mix(in srgb,var(--bg) 55%,transparent)}
 .hd{display:flex;align-items:center;justify-content:space-between;margin:-4px -4px 10px 4px}h2{font:500 21px/1.2 Unbounded,system-ui,sans-serif;margin:0}
-nav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
-nav button{display:grid;gap:7px;padding:0;text-align:left;font-size:15px;line-height:1.2;align-content:start}
-nav i{display:block;aspect-ratio:8/5;border-radius:18px;background:var(--b) center/cover;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 18%,transparent)}
-nav button[aria-pressed=true] i{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--hot)}
-nav span{padding-left:4px}
+nav{display:grid;gap:10px;margin-bottom:14px}#prog{margin:0 auto 0 12px;opacity:.75;font-size:15px}
+.wd{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;padding:10px 12px 12px;background:#000 center 38%/cover;color:#fff;display:grid;gap:12px}
+.wd::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(4,8,12,.5),rgba(4,8,12,.62))}
+h3{font:500 16px/1.2 Unbounded,system-ui,sans-serif;margin:0 0 0 2px}.ns{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.n{border-radius:15px;padding:0;font-size:17px;background:rgba(255,255,255,.24);transition:transform .15s}.n:active{transform:scale(.92)}.n.ok{background:#fff;color:#13202a}.n:disabled{background:rgba(0,0,0,.38);color:rgba(255,255,255,.62);cursor:default}
+.n[aria-current]{box-shadow:0 0 0 2px rgba(4,8,12,.8),0 0 0 5px #ffd58a}
+#where{font-weight:600;font-size:15px;letter-spacing:.04em;margin-bottom:8px;opacity:.85}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.alt{min-height:50px;border-radius:25px;padding:0 10px;background:color-mix(in srgb,var(--ink) 11%,transparent)}
-@media (max-height:520px){#card{inset:16% 0 auto}nav{grid-template-columns:repeat(4,1fr)}dialog{width:min(640px,100vw)}}
+@media (max-height:520px){#card{inset:16% 0 auto}nav{grid-template-columns:1fr 1fr}dialog{width:min(680px,100vw)}}
 /* значок безкоштовного хостингу стоїть у правому нижньому куті: панель піднімається над ним */
 @media (max-width:790px){html:has(#nl-badge-frame) #hud{padding-bottom:max(calc(env(safe-area-inset-bottom,0px) + 12px),68px)}}
 @media (prefers-reduced-motion:reduce){#toast,#card,#c{transition:none}#next,dialog[open]{animation:none}#voice.first{animation:none;outline:3px solid var(--warm);outline-offset:4px}}
 </style></head><body>
 <main><canvas id="c" aria-label="Темний світ із каменів над водою. Стрілки рухають героя, пробіл подає голос."></canvas><div id="fail">Завантажую 3D…</div></main>
 <div id="top"></div>
-<div id="card"><h1 id="name">Голос</h1><p id="text"></p></div>
+<div id="card"><p id="where"></p><h1 id="name">Голос</h1><p id="text"></p></div>
 <div id="toast" class="glass" role="status"><p id="say"></p><p id="count" hidden></p></div>
 <footer id="hud"><div id="dock" class="glass">
 <button class="ico" id="menu" aria-label="Рівні"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="2"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="2"/></svg></button>
@@ -66,8 +68,8 @@ nav span{padding-left:4px}
 <button class="ico" id="tip" aria-label="Підказка"><svg viewBox="0 0 24 24"><path d="M9 17.5h6M10 20.5h4M8.9 14.8A6 6 0 1 1 15.1 14.8c-.7.5-1 1.2-1 2h-4.200c0-.8-.3-1.500-1-2z"/></svg></button>
 <button class="ico" id="mute" aria-label="Вимкнути звук" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 </div></footer>
-<dialog id="sheet" aria-labelledby="lvh"><div class="hd"><h2 id="lvh">Рівні</h2><button class="ico" id="close" aria-label="Закрити"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<nav aria-labelledby="lvh" id="nav"><button id="t-voice"></button><button id="t-bells"></button><button id="t-stones"></button><button id="t-listener"></button></nav>
+<dialog id="sheet" aria-labelledby="lvh"><div class="hd"><h2 id="lvh">Рівні</h2><span id="prog"></span><button class="ico" id="close" aria-label="Закрити"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<nav aria-labelledby="lvh" id="nav"></nav>
 <div class="row"><button class="alt" id="solve">Розв’язок</button><button class="alt" id="lang" lang="ru">Русский</button></div></dialog>
 <script src="three.min.js"></script>
 <script>
@@ -75,17 +77,31 @@ nav span{padding-left:4px}
 const $=i=>document.getElementById(i),T=window.THREE,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
 
 /* ---------- рівні ----------
-   # камінь  S старт  G ціль  B дзвін  ~ співочий камінь  L слухач  . порожнеча
+   # камінь  x тріснутий камінь  S старт  G ціль  B дзвін  ~ співочий камінь  L слухач  . порожнеча
    R: як далеко чути голос. sol: розв'язок (U D L R кроки, V голос, число пауза в секундах) */
 const LV=[
-{id:'voice',name:'Голос',R:9,map:['.#.G.','...#.','#####','.#...','.####','..S..'],sol:'V 1.4 U L U U R R U U',
- text:'Голос на мить проявляє каміння. Далі йдіть з пам’яті.',hint:'Нічого не видно. Торкніться героя, щоб він гукнув.'},
-{id:'bells',name:'Дзвони',R:2.4,map:['...G.','.B.#.','.###.','.#...','##.#.','#.B##','###.#','.S...'],sol:'U V 1.5 L U U R U V 1.5 U R R U U',
- text:'У тумані голос слабкий. Але якщо він дістане до дзвона, дзвін передасть його далі.',hint:'Підійдіть ближче до дзвона й гукніть.'},
-{id:'stones',name:'Співочі камені',R:3.2,map:['....G','....#','..B.~','.#~~~','.~...','.~...','.##..','..S..'],sol:'U L V 0.7 U U U V 1.1 R R R U U U',
- text:'Деякі камені сплять під водою. Звук піднімає їх на кілька секунд.',hint:'Гукніть і встигніть перейти, поки камені не заснули.'},
-{id:'listener',name:'Слухач',R:4.2,map:['..G..','..L..','#####','#...#','#...#','#####','..S..'],sol:'U L L U U V 0.1 D D R R R R U U U L L U U',
- text:'Шлях заступив Слухач. Він не бачить, але йде туди, звідки лунав голос.',hint:'Покличте його в один бік, а самі тихо обійдіть іншим.'}];
+{"id":"1","w":"voice","auto":1,"R":9,"map":[".#.G.","...#.","#####",".#...",".####","..S.."],"sol":"V 1.4 U L U U R R U U","tx":{"uk":["Голос","Голос на мить проявляє каміння. Далі йдіть з пам’яті.","Нічого не видно. Торкніться героя, щоб він гукнув."],"ru":["Голос","Голос на миг проявляет камни. Дальше идите по памяти.","Ничего не видно. Коснитесь героя, чтобы он крикнул."]}},
+{"id":"2","w":"voice","auto":0,"R":5.2,"map":["..G..",".##..",".#.##",".#..#",".####","...#.","##.#.",".###.",".S..."],"sol":"U V 1.2 R R U V 1.1 U U L L V 1.1 U U U R U","tx":{"uk":["Розвилка","","Гукніть на роздоріжжі: одна зі стежок закінчується водою."],"ru":["Развилка","","Крикните на развилке: одна из троп заканчивается водой."]}},
+{"id":"3","w":"voice","auto":1,"R":5.2,"map":["..G..","..#..",".xxx.",".#.#.","##.x.","#..##","##..#",".####","..S.."],"sol":"V 1.3 U L U L U V 1.2 U R U U R U U","tx":{"uk":["Тріснутий камінь","Тріснутий камінь тримає лише раз. Назад ним не повернетесь.","Камінь із тріщинами падає, щойно ви з нього зійдете."],"ru":["Треснувший камень","Треснувший камень держит только раз. Назад по нему не вернуться.","Камень с трещинами падает, как только вы с него сойдёте."]}},
+{"id":"4","w":"voice","auto":0,"R":4.2,"map":["...G.",".#.#.",".#.##",".x..#",".x.##",".#.#.",".###.","..#..","..S.."],"sol":"U U V 1.4 R U U R U V 1.2 U L U U","tx":{"uk":["Без вороття","","Коротка стежка не завжди веде до дзвона. Роздивіться, що за тріснутим каменем."],"ru":["Без возврата","","Короткая тропа не всегда ведёт к колоколу. Посмотрите, что за треснувшим камнем."]}},
+{"id":"5","w":"voice","auto":1,"R":3.4,"map":["G....","#.#..","#x#..","..#B.",".##..","#x...","###..","..##.","...S."],"sol":"V 1.1 U L U L U U V 1.8 R U U L L U U","tx":{"uk":["Перший дзвін","Дзвін підхоплює голос і несе його далі.","Гукніть біля дзвона: він покаже те, до чого ваш голос не дістає."],"ru":["Первый колокол","Колокол подхватывает голос и несёт его дальше.","Крикните у колокола: он покажет то, до чего ваш голос не достаёт."]}},
+{"id":"6","w":"bells","auto":1,"R":2.4,"map":["...G.",".B.#.",".###.",".#...","##.#.","#.B##","###.#",".S..."],"sol":"U V 1.5 L U U R U V 1.5 U R R U U","tx":{"uk":["Дзвони","У тумані голос слабкий. Але якщо він дістане до дзвона, дзвін передасть його далі.","Підійдіть ближче до дзвона й гукніть."],"ru":["Колокола","В тумане голос слабый. Но если он долетит до колокола, колокол передаст его дальше.","Подойдите ближе к колоколу и крикните."]}},
+{"id":"7","w":"bells","auto":0,"R":2.4,"map":[".G...",".#B..",".####","...#.","#.B#.","####.",".#...",".#B..",".S..."],"sol":"V 2.4 U U U R R U U U V 1 L L U U","tx":{"uk":["Один голос","","Дзвони передають голос один одному. Іноді вистачає гукнути раз."],"ru":["Один крик","","Колокола передают голос друг другу. Иногда хватает крикнуть один раз."]}},
+{"id":"8","w":"bells","auto":0,"R":2.4,"map":["...G.",".#.#.",".#.##","B#..#",".#..#",".##.#","..###","..#..","..S.."],"sol":"U U V 1.1 R R U U V 1.1 U U V 1 L U U","tx":{"uk":["Хибне світло","","Дзвін освітлює лише один бік. Гукніть самі й там, де темно."],"ru":["Ложный свет","","Колокол освещает только одну сторону. Крикните сами и там, где темно."]}},
+{"id":"9","w":"bells","auto":0,"R":2.4,"map":["..G..","..#..",".#x..","Bx.x.",".#.#.",".x#x.","..#..","..#B.","..S.."],"sol":"U V 1.5 U U V 1.1 L U U V 1.2 U R U U","tx":{"uk":["Хиткі сходи","","Стежки починаються однаково. Справжня веде повз дальній дзвін."],"ru":["Шаткая лестница","","Тропы начинаются одинаково. Настоящая идёт мимо дальнего колокола."]}},
+{"id":"10","w":"bells","auto":0,"R":2.4,"map":["....G","B.x##","..#.x",".##..",".x.B.",".#.#.",".####","B.#.x","..S.."],"sol":"U V 1.6 U L U V 1.1 U U V 1.2 R U V 1 U R R U","tx":{"uk":["Вершина","","Не поспішайте: гукайте перед кожним тріснутим каменем."],"ru":["Вершина","","Не спешите: кричите перед каждым треснувшим камнем."]}},
+{"id":"11","w":"stones","auto":1,"R":3.2,"map":["....G","....#","..B.~",".#~~~",".~...",".~...",".##..","..S.."],"sol":"U L V U U U V R R R U U U","tx":{"uk":["Співочі камені","Деякі камені сплять під водою. Звук піднімає їх на кілька секунд.","Гукніть і встигніть перейти, поки камені не заснули."],"ru":["Поющие камни","Некоторые камни спят под водой. Звук поднимает их на несколько секунд.","Крикните и успейте перейти, пока камни не уснули."]}},
+{"id":"12","w":"stones","auto":0,"R":3.2,"map":["..G..","..#..","..~..","..~~.","...#.",".~~~.",".~...",".##..","..S.."],"sol":"U V L U U R R U V U L U U U","tx":{"uk":["Перепочинок","","Гукати можна й на співочому камені: тоді він не засне під вами."],"ru":["Передышка","","Кричать можно и на поющем камне: тогда он не уснёт под вами."]}},
+{"id":"13","w":"stones","auto":0,"R":3.2,"map":["..G..",".##..",".~.~.",".~.~.",".#.#.",".~~~.","..#..","..#..","..S.."],"sol":"U U V U L U V U U U R U","tx":{"uk":["Два шляхи","","Обидва шляхи співають, але лише один доходить до берега."],"ru":["Два пути","","Оба пути поют, но только один доходит до берега."]}},
+{"id":"14","w":"stones","auto":1,"R":3.2,"map":["..G..","..#..",".~~~.",".~B~.",".~~~.","..#..","..#..",".##..",".S..."],"sol":"U R U U V U L U U R U U","tx":{"uk":["Кам’яне коло","Дзвін будить більше каменів, ніж ваш голос.","Підійдіть так, щоб голос дістав до дзвона."],"ru":["Каменный круг","Колокол будит больше камней, чем ваш голос.","Подойдите так, чтобы голос достал до колокола."]}},
+{"id":"15","w":"stones","auto":0,"R":3.2,"map":["G....","#x...",".~~~.","..B~.",".~~~.",".~...",".#x#.","...~B","...S."],"sol":"V U U L V L U U R R V U U L L U L U","tx":{"uk":["Серце кристала","","Дзвін посередині розбудить усю стежку. Гукніть удруге на півдорозі."],"ru":["Сердце кристалла","","Колокол в середине разбудит всю тропу. Крикните второй раз на полпути."]}},
+{"id":"16","w":"listener","auto":1,"R":4.2,"map":["..G..","..L..","#####","#...#","#...#","#####","..S.."],"sol":"U V R R U U U L L U U","tx":{"uk":["Слухач","Шлях заступив Слухач. Він не бачить, але йде туди, звідки лунав голос.","Покличте його в один бік, а самі тихо обійдіть іншим."],"ru":["Слушатель","Путь преградил Слушатель. Он не видит, но идёт туда, откуда раздался голос.","Подманите его в одну сторону, а сами тихо обойдите с другой."]}},
+{"id":"17","w":"listener","auto":0,"R":4.2,"map":["..G..","..L..","#####","#...#","#####","#...#","#####","..#..","..S.."],"sol":"U U V R R U U U U L L U U","tx":{"uk":["Подвійна петля","","Гукніть і одразу йдіть іншим боком. Він прийде туди, де вас уже немає."],"ru":["Двойная петля","","Крикните и сразу идите другой стороной. Он придёт туда, где вас уже нет."]}},
+{"id":"18","w":"listener","auto":1,"R":4.2,"map":["..G..","..L..",".###.",".x.#.",".x.#.",".x.#.",".###.","..#..","..S.."],"sol":"U U L U V U U U R U U","tx":{"uk":["Легка хода","Слухач важкий: на тріснуті камені він не стає.","Виманіть його вниз і йдіть там, де він пройти не зможе."],"ru":["Лёгкий шаг","Слушатель тяжёлый: на треснувшие камни он не ступает.","Выманите его вниз и идите там, где он пройти не сможет."]}},
+{"id":"19","w":"listener","auto":1,"R":3.2,"map":["..G..","..L..",".###.",".#.#.",".#.#B",".#.#.",".#.B.",".#...",".S..."],"sol":"U U U V U U U R U U","tx":{"uk":["Приманка","Дзвін гучніший за вас. Слухач піде до нього.","Гукніть так, щоб озвався дзвін у глухому куті."],"ru":["Приманка","Колокол громче вас. Слушатель пойдёт к нему.","Крикните так, чтобы отозвался колокол в тупике."]}},
+{"id":"20","w":"listener","auto":0,"R":3.2,"map":["..G..","..L..",".###.",".~.#.",".~.#B",".~.#.",".#.B.",".x#..","..S.."],"sol":"U V L U U U V U U R U U","tx":{"uk":["Відлуння","Тепер усе разом.","Гукайте біля дзвона: він і камені розбудить, і Слухача відведе."],"ru":["Эхо","Теперь всё вместе.","Кричите у колокола: он и камни разбудит, и Слушателя уведёт."]}}];
+/* світи: по п'ять рівнів у кожному */
+const WK=['voice','bells','stones','listener'],WN={uk:['Печера','Туман','Кристали','Ліс'],ru:['Пещера','Туман','Кристаллы','Лес']};
 
 /* ---------- теми: кожен рівень має свої кольори, форму каменів, краєвид, ракурс і голос ----------
    rise: наскільки кожен ряд вищий за попередній, yaw: поворот камери, el: її нахил, key і osc: висота й тембр кроків */
@@ -94,13 +110,14 @@ bells:{bg:'#e4e7e3',wave:'#2f62b8',sea:'#bccbdc',stone:'#8ea3cc',rock:'#a7b2c6',
 stones:{bg:'#23060f',wave:'#ffa3b4',sea:'#5c1431',stone:'#c25f78',rock:'#d97b95',sing:'#e08a7c',moss:'#5a1530',foam:'#ff9fb3',tint:[1.12,.95,1],cell:'crystal',rise:0,yaw:.52,el:.76,key:.89,osc:'sawtooth'},
 listener:{bg:'#07130a',wave:'#d0ee78',sea:'#24471f',stone:'#b98a4c',rock:'#5d8a3c',sing:'#b98a4c',moss:'#3d5c24',foam:'#b6cf7a',tint:[1,1.08,.8],cell:'stump',rise:0,yaw:-.22,el:.8,key:.67,osc:'triangle'}};
 /* ---------- мови ---------- */
-const RU={'voice': ['Голос', 'Голос на миг проявляет камни. Дальше идите по памяти.', 'Ничего не видно. Коснитесь героя, чтобы он крикнул.'], 'bells': ['Колокола', 'В тумане голос слабый. Но если он долетит до колокола, колокол передаст его дальше.', 'Подойдите ближе к колоколу и крикните.'], 'stones': ['Поющие камни', 'Некоторые камни спят под водой. Звук поднимает их на несколько секунд.', 'Крикните и успейте перейти, пока камни не уснули.'], 'listener': ['Слушатель', 'Путь преградил Слушатель. Он не видит, но идёт туда, откуда раздался голос.', 'Подманите его в одну сторону, а сами тихо обойдите с другой.']};
 const TX={uk:{voice:'Подати голос',again:'Спочатку',solve:'Розв’язок',on:'Вимкнути звук',off:'Увімкнути звук',menu:'Рівні',tip:'Підказка',close:'Закрити',next:'Далі',replay:'Грати знову',other:'Русский',otherL:'ru',otherA:'Русский язык',title:'Відлуння',levels:'Рівні',canvas:'Темний світ із каменів над водою. Стрілки рухають героя, пробіл подає голос.',
- count:(v,f)=>`Голосів: ${v}, падінь: ${f}`,lisHear:'Слухач почув вас і йде на голос.',asleep:'Камінь ще спить. Ви повернулися туди, де гукали.',water:'Там була вода. Ви повернулися туди, де востаннє гукали.',sank:'Камінь заснув під ногами. Ви повернулися туди, де гукали.',win:'Дзвін відповів. Рівень пройдено!',last:'Слухач лишився слухати тишу. Останній рівень пройдено!',caught:'Слухач торкнувся вас. Він не злий, але все починається спочатку.',learnt:'Голос показав шлях! Тепер торкніться каменя, що світиться.',forgot:'Забули шлях? Гукніть ще раз, це можна робити скільки завгодно.',watch:'Дивіться, як це проходиться.',far:'Герой робить по одному кроку: торкайтеся сусіднього каменя.'},
+ count:(v,f)=>`Голосів: ${v}, падінь: ${f}`,lisHear:'Слухач почув вас і йде на голос.',lisBell:'Слухач пішов до дзвона.',stuck:'Далі дороги немає. Стрибніть у воду, і каміння повернеться.',lvl:'Рівень',ok:'пройдено',lock:'ще закритий',of:'з',asleep:'Камінь ще спить. Ви повернулися туди, де гукали.',water:'Там була вода. Ви повернулися туди, де востаннє гукали.',sank:'Камінь заснув під ногами. Ви повернулися туди, де гукали.',win:'Дзвін відповів. Рівень пройдено!',last:'Слухач лишився слухати тишу. Останній рівень пройдено!',caught:'Слухач торкнувся вас. Він не злий, але все починається спочатку.',learnt:'Голос показав шлях! Тепер торкніться каменя, що світиться.',forgot:'Забули шлях? Гукніть ще раз, це можна робити скільки завгодно.',watch:'Дивіться, як це проходиться.',far:'Герой робить по одному кроку: торкайтеся сусіднього каменя.'},
 ru:{voice:'Подать голос',again:'Сначала',solve:'Решение',on:'Выключить звук',off:'Включить звук',menu:'Уровни',tip:'Подсказка',close:'Закрыть',next:'Дальше',replay:'Играть снова',other:'Українська',otherL:'uk',otherA:'Українська мова',title:'Эхо',levels:'Уровни',canvas:'Тёмный мир из камней над водой. Стрелки двигают героя, пробел подаёт голос.',
- count:(v,f)=>`Криков: ${v}, падений: ${f}`,lisHear:'Слушатель услышал вас и идёт на голос.',asleep:'Камень ещё спит. Вы вернулись туда, где кричали.',water:'Там была вода. Вы вернулись туда, где кричали в последний раз.',sank:'Камень уснул под ногами. Вы вернулись туда, где кричали.',win:'Колокол ответил. Уровень пройден!',last:'Слушатель остался слушать тишину. Последний уровень пройден!',caught:'Слушатель коснулся вас. Он не злой, но всё начинается сначала.',learnt:'Голос показал путь! Теперь коснитесь светящегося камня.',forgot:'Забыли путь? Крикните ещё раз, это можно делать сколько угодно.',watch:'Смотрите, как это проходится.',far:'Герой делает по одному шагу: касайтесь соседнего камня.'}};
-for(const x of LV)x.tx={uk:[x.name,x.text,x.hint],ru:RU[x.id]};
-/* посилання: #bells українською, #ru або #ru-bells російською */
+ count:(v,f)=>`Криков: ${v}, падений: ${f}`,lisHear:'Слушатель услышал вас и идёт на голос.',lisBell:'Слушатель пошёл к колоколу.',stuck:'Дальше дороги нет. Прыгните в воду, и камни вернутся.',lvl:'Уровень',ok:'пройден',lock:'ещё закрыт',of:'из',asleep:'Камень ещё спит. Вы вернулись туда, где кричали.',water:'Там была вода. Вы вернулись туда, где кричали в последний раз.',sank:'Камень уснул под ногами. Вы вернулись туда, где кричали.',win:'Колокол ответил. Уровень пройден!',last:'Слушатель остался слушать тишину. Последний уровень пройден!',caught:'Слушатель коснулся вас. Он не злой, но всё начинается сначала.',learnt:'Голос показал путь! Теперь коснитесь светящегося камня.',forgot:'Забыли путь? Крикните ещё раз, это можно делать сколько угодно.',watch:'Смотрите, как это проходится.',far:'Герой делает по одному шагу: касайтесь соседнего камня.'}};
+/* пройдені рівні пам'ятає браузер */
+let done=new Set();try{done=new Set(JSON.parse(localStorage.getItem('echo-done')||'[]'))}catch(e){}
+const unlocked=i=>!i||done.has(LV[i].id)||done.has(LV[i-1].id);
+/* посилання: #7 українською, #ru або #ru-7 російською */
 const parse=()=>{const h=location.hash.slice(1),m=h.match(/^ru(?:-|$)(.*)/);return{ru:!!m,id:m?m[1]:h}};
 const saved=()=>{try{return localStorage.getItem('echo-lang')}catch(e){return null}};
 let lang=parse().ru?'ru':location.hash.length>1?'uk':saved()||(/^ru/i.test(navigator.language||'')?'ru':'uk'),X=TX[lang];
@@ -113,10 +130,10 @@ const audio=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;
  if(ac.state==='suspended')ac.resume()};
 const tone=(f,len,vol,type='sine',at=0,to=f,atk=.01)=>{if(!ac||muted)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(out);o.start(t);o.stop(t+len+.05)};
-const SCALE=[220,261.6,293.7,329.6,392,440,523.3,587.3];
+const SCALE=[220,261.6,293.7,329.6,392,440,523.3,587.3,659.3,784];
 const snd={voice(){tone(392,.9,.22,'triangle',0,440,.09);tone(394.5,.9,.12,'sine',.02,443,.12);tone(784,.7,.03,'sine',.05,880,.15)},
  bell(){for(const[m,v]of[[1,.2],[2.01,.09],[2.76,.07],[5.4,.03]])tone(523.3*m,2.2/m+.5,v)},
- step(r,h){tone(SCALE[r%8]*h.key,.5,h.osc==='sawtooth'?.035:.09,h.osc)},rise(){tone(130,.6,.07,'sine',0,260,.1)},
+ step(r,h){tone(SCALE[Math.min(r,9)]*h.key,.5,h.osc==='sawtooth'?.035:.09,h.osc)},creak(){tone(96,.16,.09,'sawtooth',0,70);tone(140,.1,.05,'square',.07,90)},crack(){tone(150,.22,.12,'sawtooth',0,48);tone(420,.07,.06,'square',.03,160);tone(60,.7,.14,'sine',.06,34)},rise(){tone(130,.6,.07,'sine',0,260,.1)},
  fall(){tone(300,.7,.13,'sine',0,70)},hum(){tone(74,.9,.2,'sine',0,62,.2)},
  win(){[523.3,659.3,784,1046.5].forEach((f,i)=>tone(f,1.8,.13,'sine',i*.16))}};
 
@@ -133,7 +150,7 @@ vec4 wave(vec3 P){vec4 a=vec4(0.);for(int i=0;i<${N};i++){float d=distance(P,o[i
  float b=x>0.?exp(-x*mix(.2,.009,hold))*(1.-exp(-x*5.)):0.;a+=vec4(b*k,exp(-x*x*150.)*k,b*k*q[i].z,x>0.?exp(-x*1.25)*k:0.);}return a;}
 float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
-/* kind: 0 гладке, 1 камінь, 2 співочий камінь, 3 вода, 4 стовп зі знаком, 5 латунь, 6 кола біля каменів, 7 персонаж із текстурою, 10 модель із текстурою, 11 співочий камінь із текстурою */
+/* kind: 0 гладке, 1 камінь, 2 співочий камінь, 3 вода, 4 стовп зі знаком, 5 латунь, 6 кола біля каменів, 7 персонаж із текстурою, 10 модель із текстурою, 11 співочий камінь із текстурою, 12 тріснутий камінь */
 const mat=(c,kind=0,gl=0,x={})=>new T.ShaderMaterial({side:T.DoubleSide,transparent:kind===3||kind===6,depthWrite:kind!==3&&kind!==6,uniforms:{...U,c:{value:new T.Color(c)},kind:{value:kind},gl:{value:gl},act:{value:0},hg:{value:x.hg||0},tex:{value:x.tex||null}},
  vertexShader:`uniform float t,flip;varying vec3 P,Nn,l;varying vec2 v;
  #include <common>
@@ -161,7 +178,9 @@ const mat=(c,kind=0,gl=0,x={})=>new T.ShaderMaterial({side:T.DoubleSide,transpar
  float sh=.2+.8*max(dot(n,normalize(vec3(-.5,.8,.38))),0.);
  if(rock||kind>7.5){vec2 dh=P.xz-he.xz,dl=P.xz-le.xz;alb*=1.-step(.3,n.y)*(.62*exp(-dot(dh,dh)*16.-abs(P.y-he.y)*5.)+.62*exp(-dot(dl,dl)*7.-abs(P.y-le.y)*5.));}
  if(kind>7.5&&kind<8.5){float q=length(l.xz)+vn(P*2.4)*.05;if(n.y>.8){alb*=.82+.3*smoothstep(-.4,.7,sin(q*62.));alb*=1.-.35*smoothstep(.40,.47,q);}else{alb*=.5*(.6+.8*vn(vec3(atan(l.x,l.z)*7.,P.y*1.6,1.)));}alb=mix(alb,ms,smoothstep(-.05,-.42,P.y)*.6);}
- if(kind>10.5&&n.y>.6)gm+=smoothstep(.05,.2,alb.g)*(.22+.95*act);
+ if(kind>11.5){vec3 q=vec3(P.xz*2.1,l.y*2.4);float e=min(abs(vn(q)-.5),abs(vn(q.zyx*1.25+9.3)-.5)),ck=smoothstep(.05,.018,e);alb*=.8+.5*smoothstep(.1,.055,e);alb*=1.-.93*ck;}
+ if(kind>10.5&&kind<11.5&&n.y>.6&&hg>.2)gm+=smoothstep(.35,.9,sin(length(l.xz)*88.))*(.3+.95*act);
+ else if(kind>10.5&&kind<11.5&&n.y>.6)gm+=smoothstep(.05,.2,alb.g)*(.22+.95*act);
  if(kind>9.5)alb=mix(alb,ms,smoothstep(-.14,-.5,P.y)*.5);
  if(kind>8.5&&kind<9.5){float r1=abs(v.x-.5);alb*=.8+.3*smoothstep(.0,.05,r1)-.16*smoothstep(.6,1.,sin(v.y*46.-r1*26.));}
  if(rock){float a1=vn(P*3.1),a2=vn(P*9.);alb*=.78+.3*a1+.16*a2;float cr=vn(P*1.9+vec3(a1*.5));alb*=1.-.45*smoothstep(.022,.0,abs(cr-.5))*step(.35,a1);
@@ -247,97 +266,105 @@ const pack=id=>PW[id]||(PW[id]=Promise.all([fetch('w-'+id+'.json').then(r=>{if(!
 const STONE={block:['slab',1.1,1.6],column:['column',1.72,1.72],crystal:['block',1.22,1.22],stump:['stump',1.62,1.62]};
 /* колона потрібної висоти: тягнеться лише стовбур, капітель і база лишаються як є */
 const tall=(g,k,h)=>{const a=.3,b=.58,H0=g.userData.top,q=(h/k-H0)/(b-a);if(q<=0)return g;const o=g.clone();o.userData={top:h/k};const p=o.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);p.setY(i,y<a?y:y<b?a+(y-a)*(1+q):y+(b-a)*q)}return o};
-const RING=new T.PlaneGeometry(1.5,1.5);let L,lv,H,cells,world,bells,sing,gate,G;
+const RING=new T.PlaneGeometry(1.5,1.5);let cracks=[],stuck=0,L,lv,H,cells,world,bells,sing,gate,G;
 /* підсвічує перший крок на першому рівні */
 const marker=mesh(new T.RingGeometry(.3,.37,40),new T.MeshBasicMaterial({transparent:true,depthWrite:false,side:T.DoubleSide}),0,0,0,s);marker.rotation.x=-Math.PI/2;marker.renderOrder=3;marker.visible=false;
-const key=(c,r)=>c+','+r,pos=(c,r)=>new T.Vector3((c-2)*S,r*TH[L.id].rise,((H-1)/2-r)*S);
+const key=(c,r)=>c+','+r,pos=(c,r)=>new T.Vector3((c-2)*S,r*TH[L.w].rise,((H-1)/2-r)*S);
 let P=0,pulses=[];
 function pulse(from,w,Rr,warm=0,chain=null){U.o.value[P].set(from.x,from.y+.2,from.z,0);U.q.value[P].set(w,Rr,warm);pulses[P]={x:from.x,z:from.z,r:0,R:Rr,chain,done:new Set()};P=(P+1)%N}
 
-function build(i,keep){lv=i;L=LV[i];H=L.map.length;const M=PK[L.id],was=keep&&cells;if(!M)pack(L.id).then(()=>lv===i&&build(i,true)).catch(()=>{});
+function build(i,keep){lv=i;L=LV[i];H=L.map.length;const wi=WK.indexOf(L.w),M=PK[L.w],was=keep&&cells;if(!M)pack(L.w).then(()=>lv===i&&build(i,true)).catch(()=>{});
  const put=(n,x,y,z,k=1,o={})=>{const q=mesh(M.g[n],o.mt||M.base,x,y,z,o.par||world);q.scale.set(k,k*(o.sy||1),k);q.rotation.y=o.ry||0;return q};
  const stone=(x,y,z,k,h,ry,par,mt,nm)=>{const[n,w,t]=STONE[th.cell],b=new T.Group(),src=M.g[nm||n],g=th.cell==='column'?tall(src,w,h):src,q=mesh(g,mt||M.base,0,-g.userData.top*t,0,b);q.scale.set(w*k,t,w*k);q.rotation.y=ry;b.position.set(x,y,z);par.add(b);return b};
- const th=TH[L.id],round=th.cell!=='block';document.documentElement.dataset.w=L.id;BG.set(th.bg);document.querySelector('meta[name=theme-color]').content=th.bg;R.setClearColor(BG,1);U.wc.value.set(th.wave);U.sc.value.set(th.sea);U.ms.value.set(th.moss);U.fc.value.set(th.foam);U.tn.value.set(...th.tint);m.stone.uniforms.c.value.set(th.stone);m.rock.uniforms.c.value.set(th.rock);marker.material.color.set(th.wave);if(world){root.remove(world);world.traverse(o=>o.geometry&&!o.geometry.userData.keep&&o.geometry.dispose());rings.clear()}world=new T.Group();root.add(world);cells=new Map();bells=[];sing=[];G={start:null,goal:null,home:null};
+ const th=TH[L.w],round=th.cell!=='block';document.documentElement.dataset.w=L.w;BG.set(th.bg);document.querySelector('meta[name=theme-color]').content=th.bg;R.setClearColor(BG,1);U.wc.value.set(th.wave);U.sc.value.set(th.sea);U.ms.value.set(th.moss);U.fc.value.set(th.foam);U.tn.value.set(...th.tint);m.stone.uniforms.c.value.set(th.stone);m.rock.uniforms.c.value.set(th.rock);marker.material.color.set(th.wave);if(world){root.remove(world);world.traverse(o=>o.geometry&&!o.geometry.userData.keep&&o.geometry.dispose());rings.clear()}cracks=[];world=new T.Group();root.add(world);cells=new Map();bells=[];sing=[];G={start:null,goal:null,home:null};
  L.map.forEach((line,j)=>[...line].forEach((ch,c)=>{const r=H-1-j,p=pos(c,r),k=key(c,r);if(ch==='.')return;
-  const foam=(x,z,k=1)=>{const o=mesh(RING,round?m.ringO:m.ring,x,SEA+.006,z,rings);o.rotation.x=-Math.PI/2;o.scale.setScalar(k);o.renderOrder=2};
+  const foam=(x,z,k=1)=>{const o=mesh(RING,round?m.ringO:m.ring,x,SEA+.006,z,rings);o.rotation.x=-Math.PI/2;o.scale.setScalar(k);o.renderOrder=2;return o};
   if(ch==='B'){const g=new T.Group();g.position.copy(p);world.add(g);if(M)stone(0,-.07,0,.72,p.y+.75,hash(c)*6,g);else{const q=mesh(cellGeo(th.cell,p.y+.9,c+r*7),th.cell==='stump'?m.stump:m.stone,0,-.07,0,g);q.scale.set(.7,1,.7)}foam(p.x,p.z,.74);
-   const b=M?put('bell',0,-.07,0,.74,{par:g,mt:M.brass,ry:TH[L.id].yaw}):mesh(lathe(BELL),m.bell,0,-.07,0,g);if(!M)mesh(new T.TorusGeometry(.05,.016,8,16),m.bell,0,.47,0,b);bells.push({c,r,p,b,ring:0});return}
-  const h=p.y+.9,sg=ch==='~',mt=sg?M?mat('#fff',11,0,{tex:M.tex}):mat(th.sing,2):null,turn=th.cell==='block'?Math.round(hash(c*3+r*5)*4)*Math.PI/2:th.cell==='crystal'?Math.round(hash(c*3+r*5)*6)*Math.PI/3:hash(c*3+r*5)*6.28,b=M?stone(p.x,p.y,p.z,1,h,turn,world,mt,sg&&'singing'):mesh(cellGeo(th.cell,h,c*3+r*11),sg?mt:th.cell==='stump'?m.stump:m.stone,p.x,p.y,p.z,world);
-  if(!M&&th.cell==='crystal'&&!sg)for(let q=0;q<3;q++){const a=hash(c*5+r*3+q)*6.28,o=mesh(new T.ConeGeometry(.05+hash(q+c)*.05,.2+hash(q*3+r)*.28,6),m.rock,p.x+Math.cos(a)*.47,.0,p.z+Math.sin(a)*.47,world);o.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5)}const cell={c,r,p,b,mt,sing:sg,until:-1,y:0};cells.set(k,cell);if(sg){const o=was&&was.get(k);cell.until=o?o.until:-1;cell.y=o?o.y:DEEP;sing.push(cell)}else foam(p.x,p.z);
+   const b=M?put('bell',0,-.07,0,.74,{par:g,mt:M.brass,ry:TH[L.w].yaw}):mesh(lathe(BELL),m.bell,0,-.07,0,g);if(!M)mesh(new T.TorusGeometry(.05,.016,8,16),m.bell,0,.47,0,b);bells.push({c,r,p,b,ring:0});return}
+  const h=p.y+.9,sg=ch==='~',cr=ch==='x',mt=sg?M?mat('#fff',11,0,{tex:M.tex,hg:M.g.singing?0:.4}):mat(th.sing,2):cr&&M?mat('#fff',12,0,{tex:M.tex}):null,turn=th.cell==='block'?Math.round(hash(c*3+r*5)*4)*Math.PI/2:th.cell==='crystal'?Math.round(hash(c*3+r*5)*6)*Math.PI/3:hash(c*3+r*5)*6.28,b=M?stone(p.x,p.y,p.z,1,h,turn,world,mt,sg&&M.g.singing&&'singing'):mesh(cellGeo(th.cell,h,c*3+r*11),sg?mt:th.cell==='stump'?m.stump:m.stone,p.x,p.y,p.z,world);
+  if(!M&&th.cell==='crystal'&&!sg)for(let q=0;q<3;q++){const a=hash(c*5+r*3+q)*6.28,o=mesh(new T.ConeGeometry(.05+hash(q+c)*.05,.2+hash(q*3+r)*.28,6),m.rock,p.x+Math.cos(a)*.47,.0,p.z+Math.sin(a)*.47,world);o.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5)}const cell={c,r,p,b,mt,sing:sg,until:-1,y:0};cells.set(k,cell);if(sg){const o=was&&was.get(k);cell.until=o?o.until:-1;cell.y=o?o.y:DEEP;sing.push(cell)}else cell.ring=foam(p.x,p.z);if(cr){const o=was&&was.get(k);cell.crack=true;cell.gone=!!o&&o.gone;cell.v=0;b.rotation.set(.045*(hash(c+r)>.5?1:-1),0,.05*(hash(c*3+r)>.5?1:-1));b.scale.set(.97,1,.97);cracks.push(cell)}
   if(ch==='S')G.start=[c,r];if(ch==='L')G.home=[c,r];
   if(ch==='G'){G.goal=k;gate=new T.Group();gate.position.set(p.x,p.y,p.z-S*1.06);world.add(gate);gate.h=.8;if(M){const G0={par:gate},hang=(n,y,z,k)=>{const a=new T.Group();a.position.set(0,y,z);gate.add(a);put(n,0,n==='bell'?-M.g.bell.userData.top*k:0,0,k,{par:a,mt:M.goal});return a};
-    if(i===0){put('altar',0,-.43,-.2,1.9,G0);put('pillar',0,-.5,-1.27,1.75,{par:gate,sy:1.22});const a=hang('hung',1.3,-.47,1.15);a.children[0].rotation.y=-Math.PI/2;put('arm',0,1.3,-.47,1.15,{par:gate,ry:-Math.PI/2});gate.q=a;gate.h=1.5;foam(p.x,p.z-S*1.06-.5,1.6)}
-    if(i===1){stone(0,.1,0,1.34,p.y+1,0,gate);put('arch',0,.08,0,1.5,{par:gate,ry:th.yaw});gate.q=hang('bell',1.13,0,.72);gate.q.rotation.order='YXZ';gate.q.rotation.y=th.yaw;gate.h=1.45;foam(p.x,p.z-S*1.06,1.3)}
-    if(i===2){stone(0,.02,0,1.08,p.y+.9,0,gate);put('carch',-.25,-.55,-.62,3.1,{par:gate,ry:.42});gate.q=hang('bell',.86,0,.82);gate.h=1.3;foam(p.x,p.z-S*1.06,1.2)}
-    if(i===3){stone(0,.06,0,1.1,p.y+.9,1,gate);put('log',0,-.6,-.95,3.5,{par:gate,sy:1.35,ry:-.12});gate.q=hang('bell',.9,0,.82);gate.h=1.1;foam(p.x,p.z-S*1.06,1.2)}return}
+    if(wi===0){put('altar',0,-.43,-.2,1.9,G0);put('pillar',0,-.5,-1.27,1.75,{par:gate,sy:1.22});const a=hang('hung',1.3,-.47,1.15);a.children[0].rotation.y=-Math.PI/2;put('arm',0,1.3,-.47,1.15,{par:gate,ry:-Math.PI/2});gate.q=a;gate.h=1.5;foam(p.x,p.z-S*1.06-.5,1.6)}
+    if(wi===1){stone(0,.1,0,1.34,p.y+1,0,gate);put('arch',0,.08,0,1.5,{par:gate,ry:th.yaw});gate.q=hang('bell',1.13,0,.72);gate.q.rotation.order='YXZ';gate.q.rotation.y=th.yaw;gate.h=1.45;foam(p.x,p.z-S*1.06,1.3)}
+    if(wi===2){stone(0,.02,0,1.08,p.y+.9,0,gate);put('carch',-.25,-.55,-.62,3.1,{par:gate,ry:.42});gate.q=hang('bell',.86,0,.82);gate.h=1.3;foam(p.x,p.z-S*1.06,1.2)}
+    if(wi===3){stone(0,.06,0,1.1,p.y+.9,1,gate);put('log',0,-.6,-.95,3.5,{par:gate,sy:1.35,ry:-.12});gate.q=hang('bell',.9,0,.82);gate.h=1.1;foam(p.x,p.z-S*1.06,1.2)}return}
    if(round){const q=mesh(cellGeo(th.cell,p.y+1.05,9),th.cell==='stump'?m.stump:m.stone,0,.14,0,gate);q.scale.set(1.3,1,1.3)}else{mesh(chip(1.5,1,1.14,5,5),m.stone,0,-.36,0,gate);mesh(chip(.95,.5,.34,8,3,.05,.03),m.stone,0,-.18,.66,gate)}foam(p.x,p.z-S*1.06,1.3);
    const q=mesh(lathe(BELL.map(a=>[a[0]*1.45,a[1]*1.45])),m.goal,0,.13,-.05,gate);mesh(new T.TorusGeometry(.07,.024,8,18),m.goal,0,.66,0,q);gate.q=q}}));
  // краєвид: видно лише у хвилі
- const z=H/2*S,far=(n,x,zz,k,ry=0,o={})=>put(n,x,SEA-(o.dip||.12),zz,k,{ry,...o}),foam=(x,zz,k)=>{const o=mesh(RING,round?m.ringO:m.ring,x,SEA+.006,zz,rings);o.rotation.x=-Math.PI/2;o.scale.setScalar(k);o.renderOrder=2};
+ const z=H/2*S,FR={pillar:.3,stairs:.46,pine:.34,fallen:.42,cluster:.36,shell:.42,tree:.13,lily:.46,shroom:.36,fern:.4,arch:.36,peak:.4},solid=[...cells.values(),...bells].map(c=>c.p).concat(gate?[gate.position]:[]),far=(n,x,zz,k,ry=0,o={})=>{const w=k*(FR[n]||.1)+.56,hit=()=>solid.some(p=>Math.hypot(p.x-x,p.z-zz)<w);if(Math.abs(x)<2.8&&FR[n]&&zz>-z-1.5){if(hit())return}else for(let j=0;j<16&&FR[n]&&hit();j++)x+=Math.sign(x)*.25;if(n==='pillar')foam(x,zz,k*.47);return put(n,x,SEA-(o.dip||.12),zz,k,{ry,...o})},foam=(x,zz,k)=>{const o=mesh(RING,round?m.ringO:m.ring,x,SEA+.006,zz,rings);o.rotation.x=-Math.PI/2;o.scale.setScalar(k);o.renderOrder=2};
  const pillar=(x,zz,h,sd,w=.78)=>{const o=mesh(chip(w,h,w,sd,3,.08,.06),mat('#8d8a7c',4,0,{hg:h*.16}),x,SEA+h/2-.25,zz,world);mesh(chip(w+.26,.5,w+.26,sd+3,3,.06,.04),m.rock,x,SEA+.02,zz,world);foam(x,zz,w*1.18);return o};
  const wall=(x,zz,dx,n,sd)=>{for(let j=0;j<n;j++){const h=.95-j*.15;mesh(chip(.62,h,.62,sd+j,3,.05,.05),m.rock,x+dx*j*.6,SEA+h/2-.3,zz+j*.12,world)}};
  // кістяк кита: хребці, відростки й ребра, що йдуть у воду
  const whale=(x,zz,ry,k,n=7)=>{const g=new T.Group();g.position.set(x,SEA,zz);g.rotation.y=ry;g.scale.setScalar(k);world.add(g);
   for(let j=0;j<n;j++){const f=j/(n-1),Y=1.55+Math.sin(f*2.4+.35)*.75,X=j*.62,w=1.25*Math.sin(f*2.3+.55)+.25;const v=mesh(chip(.46,.42,.44,j+2,2,.07,.05),m.bone,X,Y,0,g);v.rotation.z=.25-f*.5;const sp=mesh(chip(.16,.62-f*.22,.14,j+9,2,.03,.03),m.bone,X-.04,Y+.42,0,g);sp.rotation.z=.22-f*.3;
    for(const d of[-1,1]){if(j===1&&d===1)continue;const cv=new T.CatmullRomCurve3([[X,Y,d*.12],[X,Y-.02,d*w*.62],[X,Y*.62,d*w],[X,.2,d*w*.92],[X,-.4,d*w*.78]].map(a=>new T.Vector3(...a)));mesh(new T.TubeGeometry(cv,12,.115-f*.03,4),m.bone,0,0,0,g)}}};
- if(M&&i===0){far('ribs',-.2,-z-3.7,6.6,-.95,{sy:1.25,dip:.35});far('pillar',-3.7,-z+1,2.7,.25,{dip:.4});far('pillar',3.9,-z+2.3,2.1,-.35,{dip:.35});far('pillar',3.7,z-.5,1.25,-.2,{dip:.3});far('stairs',-3.9,z-1.5,2,.9,{dip:.3});far('stairs',4.5,-z-1.3,2.3,-.7,{dip:.3});foam(-3.7,-z+1,1.25);foam(3.9,-z+2.3,1);foam(3.7,z-.5,.65)}
- if(!M&&i===0){whale(-2.6,-z-1.9,.62,1.1);pillar(-3.9,-z+.9,2.5,3);pillar(4.1,-z+2.4,1.9,6);pillar(4.2,z-.4,1.1,8,.6);wall(-5.6,z-2.2,1,4,4)}
+ if(M&&wi===0){far('ribs',-.2,-z-3.7,6.6,-.95,{sy:1.25,dip:.35});far('pillar',-3.7,-z+1,2.7,.25,{dip:.4});far('pillar',3.9,-z+2.3,2.1,-.35,{dip:.35});far('pillar',3.7,z-.5,1.25,-.2,{dip:.3});far('stairs',-3.9,z-1.5,2,.9,{dip:.3});far('stairs',4.5,-z-1.3,2.3,-.7,{dip:.3});}
+ if(!M&&wi===0){whale(-2.6,-z-1.9,.62,1.1);pillar(-3.9,-z+.9,2.5,3);pillar(4.1,-z+2.4,1.9,6);pillar(4.2,z-.4,1.1,8,.6);wall(-5.6,z-2.2,1,4,4)}
  // храм над хмарами: гори, арки й велетенський дзвін
- if(M&&i===1){far('arch',1.9,-z-3,5.6,-.42,{dip:1,mt:M.mist});far('arch',-4.3,-z+2.4,3.6,.95,{dip:.5,mt:M.mist});far('fallen',4.2,.4,2.7,.75,{dip:.35});far('fallen',-3.5,z-.4,1.7,-1,{dip:.3});far('pine',3.7,-z+1.3,2.6,-.3,{dip:.45});far('pine',-4,z-3.2,2.2,.5,{dip:.4});far('peak',-4.6,-z-6,8,.4,{sy:1.1,dip:.6,mt:M.haze});far('peak',6.4,-z-5.6,8.5,1.7,{sy:1.15,dip:.6,mt:M.haze});far('peak',9,-z-1,6,.9,{dip:.6,mt:M.haze});far('peak',-8.4,-z-1,5.5,2.4,{dip:.6,mt:M.haze})}
- if(!M&&i===1){const peak=(x,zz,h,w,sd)=>{const g=new T.ConeGeometry(w,h,7,5),p=g.attributes.position;for(let j=0;j<p.count;j++){const y=p.getY(j);if(y<h/2-.01){const e=(hash(Math.round(p.getX(j)*40)+Math.round(p.getZ(j)*40)*3+sd)-.5)*.34*w;p.setX(j,p.getX(j)+e*.6);p.setZ(j,p.getZ(j)-e*.5);p.setY(j,y+e*.5)}}mesh(g,m.rock,x,SEA+h/2-.5,zz,world)};
+ if(M&&wi===1){far('arch',1.9,-z-3,5.6,-.42,{dip:1,mt:M.mist});far('arch',-4.3,-z+2.4,3.6,.95,{dip:.5,mt:M.mist});far('fallen',4.2,.4,2.7,.75,{dip:.35});far('fallen',-3.5,z-.4,1.7,-1,{dip:.3});far('pine',3.7,-z+1.3,2.6,-.3,{dip:.45});far('pine',-4,z-3.2,2.2,.5,{dip:.4});far('peak',-4.6,-z-6,8,.4,{sy:1.1,dip:.6,mt:M.haze});far('peak',6.4,-z-5.6,8.5,1.7,{sy:1.15,dip:.6,mt:M.haze});far('peak',9,-z-1,6,.9,{dip:.6,mt:M.haze});far('peak',-8.4,-z-1,5.5,2.4,{dip:.6,mt:M.haze})}
+ if(!M&&wi===1){const peak=(x,zz,h,w,sd)=>{const g=new T.ConeGeometry(w,h,7,5),p=g.attributes.position;for(let j=0;j<p.count;j++){const y=p.getY(j);if(y<h/2-.01){const e=(hash(Math.round(p.getX(j)*40)+Math.round(p.getZ(j)*40)*3+sd)-.5)*.34*w;p.setX(j,p.getX(j)+e*.6);p.setZ(j,p.getZ(j)-e*.5);p.setY(j,y+e*.5)}}mesh(g,m.rock,x,SEA+h/2-.5,zz,world)};
   const arch=(x,zz,h,w,ry,bell)=>{const g=new T.Group();g.position.set(x,SEA,zz);g.rotation.y=ry;world.add(g);for(const d of[-1,1])mesh(cellGeo('column',h,d+2),m.stone,d*w,h-.3,0,g);const n=9;for(let j=0;j<n;j++){const a=Math.PI*(j+.5)/n,b=mesh(chip(.62,w*.42,.7,j,2,.05,.03),m.stone,Math.cos(a)*w,h-.3+Math.sin(a)*w+.12,0,g);b.rotation.z=a}
    if(bell){const b=mesh(lathe(BELL.map(a=>[a[0]*3.4,a[1]*3.4])),m.big,0,h-.35,0,g);b.scale.setScalar(1)}};
   arch(-.2,-z-3.1,4.6,1.7,.35,1);arch(-4.6,-z+2.2,2.9,1,.95);arch(4.7,z-1.6,1.4,.85,-.3);peak(-5.4,-z-5,6.4,2.6,1);peak(4.6,-z-5.4,7.6,3,2);peak(8,-z-1,4.4,2.2,5);peak(-7.6,-z+.4,3.6,1.9,8)}
  // печера кристалів
- if(M&&i===2){far('cluster',-3.7,-z+1.4,3.4,.4,{dip:.3});far('cluster',-1.3,-z-2.2,5,1.7,{dip:.4});far('cluster',3.3,-z-2.4,3.9,3.1,{dip:.35});far('cluster',4.4,-z+3,2.3,.9,{dip:.25});far('cluster',-4.1,z-3.1,1.7,2.2,{dip:.2});far('cluster',-3,z+.1,1.1,4,{dip:.15});far('shell',3.9,z-2.2,1.7,-.3,{dip:.2});far('shell',-3.7,-.6,1.5,.6,{dip:.2});far('carch',-4.4,-z-2.6,5,.7,{dip:.3})}
- if(!M&&i===2){const cluster=(x,zz,k,n,sd)=>{for(let j=0;j<n;j++){const a=j/n*6.28+sd,q=j?hash(j+sd):0,h=k*(j?.45+q*.5:1),o=new T.Group();o.position.set(x+(j?Math.cos(a)*k*.17:0),SEA-.2,zz+(j?Math.sin(a)*k*.17:0));o.rotation.set(j?Math.sin(a)*.42:0,0,j?-Math.cos(a)*.42:.06);world.add(o);const w=k*.095*(1.2-q*.4);mesh(new T.CylinderGeometry(w,w*.85,h,6),m.rock,0,h/2,0,o);mesh(new T.ConeGeometry(w,w*2.1,6),m.rock,0,h+w*1.05,0,o)}};
+ if(M&&wi===2){far('cluster',-3.7,-z+1.4,3.4,.4,{dip:.3});far('cluster',-1.3,-z-2.2,5,1.7,{dip:.4});far('cluster',3.3,-z-2.4,3.9,3.1,{dip:.35});far('cluster',4.4,-z+3,2.3,.9,{dip:.25});far('cluster',-4.1,z-3.1,1.7,2.2,{dip:.2});far('cluster',-3,z+.1,1.1,4,{dip:.15});far('shell',3.9,z-2.2,1.7,-.3,{dip:.2});far('shell',-3.7,-.6,1.5,.6,{dip:.2});far('carch',-4.4,-z-2.6,5,.7,{dip:.3})}
+ if(!M&&wi===2){const cluster=(x,zz,k,n,sd)=>{for(let j=0;j<n;j++){const a=j/n*6.28+sd,q=j?hash(j+sd):0,h=k*(j?.45+q*.5:1),o=new T.Group();o.position.set(x+(j?Math.cos(a)*k*.17:0),SEA-.2,zz+(j?Math.sin(a)*k*.17:0));o.rotation.set(j?Math.sin(a)*.42:0,0,j?-Math.cos(a)*.42:.06);world.add(o);const w=k*.095*(1.2-q*.4);mesh(new T.CylinderGeometry(w,w*.85,h,6),m.rock,0,h/2,0,o);mesh(new T.ConeGeometry(w,w*2.1,6),m.rock,0,h+w*1.05,0,o)}};
   cluster(-3.9,-z+1.4,3.3,7,1);cluster(-1.2,-z-1.7,4.4,8,2);cluster(2.7,-z-2.6,3.4,7,4);cluster(4.6,-z+3,2,6,3);cluster(-4.5,z-3,1.5,5,6);cluster(3.6,z-.6,1.2,5,8);cluster(-3.2,z+.2,.9,5,9)}
  // болотяний ліс велетенських рослин
- if(M&&i===3){far('tree',-3.5,-z+.9,5.6,.25,{dip:.3});far('tree',3.7,-z-.2,6.4,-.4,{dip:.3});far('tree',-.4,-z-3.6,8,.1,{dip:.35});far('tree',-5.8,-z-3,6.4,1.2,{dip:.3});far('lily',-.1,.55,1,.4,{dip:.05});far('lily',-.62,-.7,.55,2,{dip:.04});far('lily',.78,1.2,.5,4,{dip:.04});far('shroom',.72,-.2,.72,-.2,{dip:.14});far('lily',-3.7,z-1.6,1.3,1,{dip:.06});far('lily',-2.9,z-.3,.75,3,{dip:.05});far('lily',4,z-1.2,1.15,5,{dip:.06});far('shroom',3.35,1.5,1.3,-.3,{dip:.2});far('shroom',-3.3,.7,1,.5,{dip:.2});far('fern',3.4,-1.2,1.5,.6,{dip:.12});far('fern',-3.3,-.8,1.4,2,{dip:.12});far('fern',-3.3,2.3,1.1,1,{dip:.1})}
- if(!M&&i===3){const tree=(x,zz,h,w,sd)=>{const pr=[];for(let j=0;j<=10;j++){const f=j/10;pr.push([w*(.5+.75*Math.pow(1-f,4)+.12*Math.sin(f*7+sd)*.4),f*h])}const g=lathe(pr,22),p=g.attributes.position;for(let j=0;j<p.count;j++){const X=p.getX(j),Y=p.getY(j),Z=p.getZ(j),a=Math.atan2(Z,X),f=1+.28*Math.pow(Math.max(0,1-Y/h*2.2),2)*Math.cos(a*5+sd);p.setX(j,X*f+Math.sin(Y*.6+sd)*.12*Y);p.setZ(j,Z*f)}g.computeVertexNormals();mesh(g,m.bark,x,SEA-.2,zz,world);
+ if(M&&wi===3){far('tree',-3.5,-z+.9,5.6,.25,{dip:.3});far('tree',3.7,-z-.2,6.4,-.4,{dip:.3});far('tree',-.4,-z-3.6,8,.1,{dip:.35});far('tree',-5.8,-z-3,6.4,1.2,{dip:.3});far('lily',-.1,.55,1,.4,{dip:.05});far('lily',-.62,-.7,.55,2,{dip:.04});far('lily',.78,1.2,.5,4,{dip:.04});far('shroom',.72,-.2,.72,-.2,{dip:.14});far('lily',-3.7,z-1.6,1.3,1,{dip:.06});far('lily',-2.9,z-.3,.75,3,{dip:.05});far('lily',4,z-1.2,1.15,5,{dip:.06});far('shroom',3.35,1.5,1.3,-.3,{dip:.2});far('shroom',-3.3,.7,1,.5,{dip:.2});far('fern',3.4,-1.2,1.5,.6,{dip:.12});far('fern',-3.3,-.8,1.4,2,{dip:.12});far('fern',-3.3,2.3,1.1,1,{dip:.1})}
+ if(!M&&wi===3){const tree=(x,zz,h,w,sd)=>{const pr=[];for(let j=0;j<=10;j++){const f=j/10;pr.push([w*(.5+.75*Math.pow(1-f,4)+.12*Math.sin(f*7+sd)*.4),f*h])}const g=lathe(pr,22),p=g.attributes.position;for(let j=0;j<p.count;j++){const X=p.getX(j),Y=p.getY(j),Z=p.getZ(j),a=Math.atan2(Z,X),f=1+.28*Math.pow(Math.max(0,1-Y/h*2.2),2)*Math.cos(a*5+sd);p.setX(j,X*f+Math.sin(Y*.6+sd)*.12*Y);p.setZ(j,Z*f)}g.computeVertexNormals();mesh(g,m.bark,x,SEA-.2,zz,world);
    const tx=x+Math.sin(h*.6+sd)*.12*h;for(let j=0;j<8;j++){const o=mesh(leafGeo(1.7+hash(j+sd)*.7,.42,1.5),m.leaf,tx,SEA+h-.35,zz,world);o.rotation.set(0,j/8*6.28+sd,.35+hash(j*3+sd)*.35)}foam(x,zz,w*2.3)};
   const pad=(x,zz,k,a)=>{const g=new T.CircleGeometry(k,28,.25,5.8);g.rotateX(-Math.PI/2);mesh(g,m.leaf,x,SEA+.03,zz,world).rotation.y=a},shroom=(x,zz,k)=>{mesh(lathe([[.1*k,0],[.07*k,.4*k],[.09*k,.62*k]],14),m.stem,x,SEA-.05,zz,world);const c=mesh(new T.SphereGeometry(.34*k,24,12,0,6.29,0,1.65),m.cap,x,SEA+.5*k,zz,world);c.scale.y=.75;for(let j=0;j<6;j++){const a=j*1.1+k,t=.45+.5*hash(j+k);mesh(new T.SphereGeometry(.045*k,8,6),m.stem,x+Math.cos(a)*Math.sin(t)*.34*k,SEA+.5*k+Math.cos(t)*.255*k,zz+Math.sin(a)*Math.sin(t)*.34*k,world)}};
   tree(-3.7,-z+.6,4.6,.62,1);tree(3.9,-z-.4,5.4,.72,3);tree(.3,-z-3.4,6.2,.8,5);tree(-5.6,-z-3,5,.7,7);pad(0,.3,.62,.4);pad(-.55,-.62,.34,2);pad(.75,1.05,.3,4);pad(-3.9,z-1.6,.7,1);pad(-3.2,z-.4,.4,3);pad(4.2,z-1.3,.6,5);shroom(3.9,1.2,1.5);shroom(4.5,.3,1);shroom(-4,.9,1.2);shroom(-3.6,1.9,.7)}
- $('name').textContent=L.name;LV.forEach((x,j)=>$('t-'+x.id).setAttribute('aria-pressed',j===i));if(!keep)reset();fit()}
+ $('name').textContent=L.name;$('where').textContent=WN[lang][wi]+' · '+L.id;nav();if(!keep)reset();fit()}
 
 /* ---------- стан гри ---------- */
 let last=0,stop;let cell,from,to,k,buf,state,ft,safe,voices,falls,script,wait,clock=0,idle,touched,lc,lf,lt,lk,lpath,said='',steps,quiet,told;
-const intro=()=>L.id==='voice'&&!voices&&!script;
-let tt,tc,rest=0;const read=x=>Math.min(6500,1700+x.length*52);
+const intro=()=>lv===0&&!voices&&!script;
+let tt,tc,rest=0;const read=x=>Math.min(11000,2600+x.length*85);let shown=0;
 const say=x=>{if(x===said)return;said=x;clearTimeout(tt);if(x){$('say').textContent=x;tt=setTimeout(()=>say(''),read(x))}$('toast').classList.toggle('on',!!x)};
 /* назва світу на початку рівня; коли вона зникне, спливе перша підказка */
-const card=on=>{clearTimeout(tc);$('card').classList.toggle('on',on);if(on)tc=setTimeout(()=>{card(false);if(state==='play'&&!voices&&!steps&&!script)say(L.hint)},read(L.text)*.75)};
+const card=on=>{clearTimeout(tc);$('card').classList.toggle('on',on);if(on)tc=setTimeout(()=>{card(false);if(state==='play'&&!voices&&!steps&&!script&&L.auto)say(L.hint)},L.text?read(L.text)*.9:2600);if(on)shown=performance.now()},
+/* гравець пішов, не дочитавши: речення переїжджає нагору */
+leave=()=>{const el=$('card').classList.contains('on');card(false);if(el&&L.text&&!script&&performance.now()-shown<read(L.text)*.7)say(L.text)};
 const count=()=>{$('count').textContent=X.count(voices,falls);$('count').hidden=state!=='won'};
-function reset(again){cell=[...G.start];from=to=pos(...cell);k=1;buf=null;state='play';ft=0;safe=[...cell];voices=falls=0;script=null;wait=0;idle=0;touched=false;hero.rotation.y=-Math.PI/3+TH[L.id].yaw;hero.visible=true;steps=quiet=0;told=false;$('voice').className='first';$('text').textContent=L.text;rest=0;
- lc=G.home&&[...G.home];lpath=[];lk=1;lis.visible=!!lc;if(lc)lf=lt=pos(...lc);for(const c of sing)c.until=-1;U.o.value.forEach(o=>o.w=999);pulses=[];
- $('next').hidden=true;$('voice').hidden=false;said='~';say(again?L.hint:'');card(!again);count();if(!intro())pulse(from,.9,2)}
-const route=(a,b)=>{const goal=key(...b),seen=new Map([[key(...a),null]]),qu=[a];while(qu.length){const c=qu.shift();if(key(...c)===goal){const r=[];for(let x=c;x&&key(...x)!==key(...a);x=seen.get(key(...x)))r.unshift(x);return r}
-  for(const[x,y]of[[-1,0],[0,-1],[1,0],[0,1]]){const n=[c[0]+x,c[1]+y],kk=key(...n),q=cells.get(kk);if(q&&!q.sing&&!seen.has(kk)){seen.set(kk,c);qu.push(n)}}}return[]};
-function call(){if(state!=='play')return;const first=intro();audio();snd.voice();voices++;quiet=0;$('voice').className='';card(false);count();pulse(hero.position,1,L.R,0,new Set());if(first)say(X.learnt);else if(said===X.forgot)say('');
+function reset(again){cell=[...G.start];from=to=pos(...cell);hero.position.copy(from);k=1;buf=null;state='play';ft=0;safe=[...cell];voices=falls=0;script=null;wait=0;idle=0;touched=false;hero.rotation.y=-Math.PI/3+TH[L.w].yaw;hero.visible=true;steps=quiet=0;told=false;$('voice').className='first';$('text').textContent=L.text;$('text').hidden=!L.text;rest=0;
+ lc=G.home&&[...G.home];lpath=[];lk=1;mend(true);lis.visible=!!lc;if(lc)lf=lt=pos(...lc);for(const c of sing)c.until=-1;U.o.value.forEach(o=>o.w=999);pulses=[];
+ $('next').hidden=true;$('voice').hidden=false;said='~';say(again&&L.auto?L.hint:'');card(!again);count();if(!intro())pulse(from,.9,2)}
+const route=(a,b)=>{const seen=new Map([[key(...a),null]]),qu=[a],far=c=>Math.hypot(c[0]-b[0],c[1]-b[1]);let best=a;
+ while(qu.length){const c=qu.shift();if(far(c)<far(best)-1e-6)best=c;for(const[x,y]of[[-1,0],[0,-1],[1,0],[0,1]]){const n=[c[0]+x,c[1]+y],kk=key(...n),q=cells.get(kk);if(q&&!q.sing&&!q.crack&&!seen.has(kk)){seen.set(kk,c);qu.push(n)}}}
+ const r=[];for(let x=best;x&&key(...x)!==key(...a);x=seen.get(key(...x)))r.unshift(x);return r};
+/* чи лишилася дорога до дзвона після того, як частина каменів упала */
+const open2goal=()=>{const seen=new Set([key(...cell)]),qu=[cell];while(qu.length){const c=qu.shift();if(key(...c)===G.goal)return true;for(const[x,y]of DIRS){const n=[c[0]+x,c[1]+y],kk=key(...n),q=cells.get(kk);if(q&&!q.gone&&!seen.has(kk)){seen.add(kk);qu.push(n)}}}return false};
+const mend=now=>{stuck=0;for(const c of cracks){c.gone=false;c.v=0;if(now)c.y=0}};
+function call(){if(state!=='play')return;const first=intro();audio();snd.voice();voices++;quiet=0;$('voice').className='';leave();count();pulse(hero.position,1,L.R,0,new Set());if(first)say(X.learnt);else if(said===X.forgot)say('');
  const c=cells.get(key(...cell));if(c&&!c.sing)safe=[...cell];if(lc){lpath=route(lc,cell);if(lpath.length){snd.hum();say(X.lisHear)}}}
-function go(dc,dr){if(state!=='play')return;if(k<1){buf=[dc,dr];return}audio();const n=[cell[0]+dc,cell[1]+dr];hero.rotation.y=dc?(dc>0?0:Math.PI):(dr>0?Math.PI/2:-Math.PI/2);from=pos(...cell);to=pos(...n);cell=n;k=0;steps++;quiet=0;card(false);if(said===L.hint||said===X.learnt)say('')}
+function go(dc,dr){if(state!=='play')return;if(k<1){buf=[dc,dr];return}audio();const n=[cell[0]+dc,cell[1]+dr],c0=cells.get(key(...cell));if(c0&&c0.crack&&!c0.gone){c0.gone=true;snd.crack()}hero.rotation.y=dc?(dc>0?0:Math.PI):(dr>0?Math.PI/2:-Math.PI/2);from=pos(...cell);to=pos(...n);cell=n;k=0;steps++;quiet=0;leave();if(said===X.learnt)say('')}
 function drop(msg){state='fall';ft=0;falls++;count();snd.fall();say(msg)}
-function land(){const c=cells.get(key(...cell));if(!c||(c.sing&&c.until<clock)){drop(c?X.asleep:X.water);return}
- snd.step(cell[1],TH[L.id]);pulse(to,.32,1.5);if(key(...cell)===G.goal){state='won';script=null;snd.win();snd.bell();pulse(to,1.1,14,1);const last=lv===LV.length-1;say(last?X.last:X.win);count();$('voice').hidden=true;$('next').hidden=false;$('next').setAttribute('aria-label',last?X.replay:X.next)}}
+function land(){const c=cells.get(key(...cell));if(!c||c.gone||(c.sing&&c.until<clock)){drop(c&&!c.gone?X.asleep:X.water);return}if(c.crack)snd.creak();stuck=cracks.length&&!open2goal()?.01:0;
+ snd.step(cell[1],TH[L.w]);pulse(to,.32,1.5);if(key(...cell)===G.goal){state='won';script=null;snd.win();snd.bell();pulse(to,1.1,14,1);mark();const last=lv===LV.length-1;say(last?X.last:X.win);count();$('voice').hidden=true;$('next').hidden=false;$('next').setAttribute('aria-label',last?X.replay:X.next)}}
 
 function tick(dt){clock+=dt;U.t.value=clock;
  pulses.forEach((p,i)=>{if(!p)return;p.r+=dt*SPEED;U.o.value[i].w=p.r;if(!p.chain)return;
-  for(const b of bells){const d=Math.hypot(b.p.x-p.x,b.p.z-p.z);if(d<=p.R&&p.r>=d&&!p.chain.has(b)){p.chain.add(b);b.ring=1;snd.bell();pulse(b.p,1,3.6,1,p.chain)}}
+  for(const b of bells){const d=Math.hypot(b.p.x-p.x,b.p.z-p.z);if(d<=p.R&&p.r>=d&&!p.chain.has(b)){p.chain.add(b);b.ring=1;snd.bell();pulse(b.p,1,3.6,1,p.chain);if(lc&&state==='play'){lpath=route(lc,[b.c,b.r]);if(lpath.length)say(X.lisBell)}}}
   for(const c of sing){const d=Math.hypot(c.p.x-p.x,c.p.z-p.z);if(d<=p.R&&p.r>=d&&!p.done.has(c)){p.done.add(c);if(c.until<clock)snd.rise();c.until=clock+AWAKE}}});
  for(const b of bells){b.ring=Math.max(0,b.ring-dt*.5);b.b.rotation.z=Math.sin(clock*11)*.5*b.ring}
  for(const c of sing){const up=c.until>clock,left=c.until-clock;c.mt.uniforms.act.value+=((up?(left<1?.5+.5*Math.sin(clock*22):1):0)-c.mt.uniforms.act.value)*Math.min(1,dt*10);c.y+=((up?0:DEEP)-c.y)*Math.min(1,dt*(up?9:4));c.b.position.y=c.p.y+c.y;c.b.position.x=c.p.x+(up&&left<1?Math.sin(clock*45)*.025:0)}
+ for(const c of cracks){const on=k===1&&state==='play'&&cell[0]===c.c&&cell[1]===c.r;if(c.gone){c.v+=dt*7;c.y=Math.max(-2,c.y-c.v*dt)}else c.y+=(0-c.y)*Math.min(1,dt*6);c.b.position.y=c.p.y-.03+c.y;c.b.position.x=c.p.x+(on?Math.sin(clock*38)*.007:0);c.b.visible=c.y>-1.9;c.ring.visible=c.y>-.3}
+ if(stuck&&state==='play'&&!script&&(stuck+=dt)>2.2){stuck=0;say(X.stuck)}
  // поки героя не навчили гукати, він тихо «дихає» колами; згодом гра нагадує, що голос можна подати знову
  if(state==='play'&&!script){idle+=dt;if(intro()){if(idle>1.7){idle=0;pulse(hero.position,.75,1.05)}}else if(!touched&&idle>5.5){idle=0;pulse(hero.position,.9,2)}
   if(k===1&&(rest+=dt)>13){rest=0;if(!said&&!$('card').classList.contains('on'))say(voices&&steps?X.forgot:L.hint)}
   if(voices&&steps&&k===1&&(quiet+=dt)>5&&!told){told=true;say(X.forgot);$('voice').className='first'}}
- marker.visible=L.id==='voice'&&voices>0&&!steps&&!script&&state==='play';if(marker.visible){const p=pos(cell[0],cell[1]+1);marker.position.set(p.x,p.y+.04,p.z);marker.scale.setScalar(1+.14*Math.sin(clock*4.5));marker.material.opacity=.65+.35*Math.sin(clock*4.5)}
+ marker.visible=lv===0&&voices>0&&!steps&&!script&&state==='play';if(marker.visible){const p=pos(cell[0],cell[1]+1);marker.position.set(p.x,p.y+.04,p.z);marker.scale.setScalar(1+.14*Math.sin(clock*4.5));marker.material.opacity=.65+.35*Math.sin(clock*4.5)}
  if(state==='play'){
   if(script&&k===1&&(wait-=dt)<=0){const a=script.shift();if(!a)script=null;else if(a==='V')call();else if({U:1,D:1,L:1,R:1}[a]){go(...{U:[0,1],D:[0,-1],L:[-1,0],R:[1,0]}[a]);wait=.06}else wait=+a}
   if(k<1){k=clamp(k+dt*3.2);if(k===1)land()}
   const c=cells.get(key(...cell));if(state==='play'&&k===1&&c&&c.sing&&c.until<clock)drop(X.sank);
   if(state==='play'&&k===1&&buf){const b=buf;buf=null;go(...b)}}
  hero.position.lerpVectors(from,to,ease(k));let y=Math.sin(k*Math.PI)*.17;const on=cells.get(key(...cell));if(on&&k===1)y+=on.y;
- if(state==='fall'){const f0=ft;ft+=dt;y=-ft*ft*9;if(f0<.22&&ft>=.22)pulse(to,.7,1.7);if(ft>.62){state='play';script=null;buf=null;k=1;if(G.caught){G.caught=false;safe=[...G.start];lc=[...G.home];lpath=[];lk=1;lf=lt=pos(...lc)}cell=[...safe];from=to=pos(...cell);hero.position.copy(from);y=0;pulse(from,.5,1.8)}}
+ if(state==='fall'){const f0=ft;ft+=dt;y=-ft*ft*9;if(f0<.22&&ft>=.22)pulse(to,.7,1.7);if(ft>.62){mend();state='play';script=null;buf=null;k=1;if(G.caught){G.caught=false;safe=[...G.start];lc=[...G.home];lpath=[];lk=1;lf=lt=pos(...lc)}cell=[...safe];from=to=pos(...cell);hero.position.copy(from);y=0;pulse(from,.5,1.8);if(falls%3===0)say(L.hint)}}
  hero.position.y+=y;hb.rotation.z=state==='won'?Math.sin(clock*7)*.07:0;{const w=k<1?Math.sin(k*Math.PI*2)*.7:0;legs[0].rotation.z=w;legs[1].rotation.z=-w;arms[0].rotation.z=-w*.5;arms[1].rotation.z=w*.5;hb.position.y=k<1?0:Math.sin(clock*2.2)*.008}U.hold.value+=((state==='won'?1:0)-U.hold.value)*Math.min(1,dt*(state==='won'?1.5:9));U.he.value.copy(hero.position);if(gate)gate.q.rotation.z=state==='won'?Math.sin(clock*7)*.4:0;
  if(lc){if(lk===1&&lpath.length&&state==='play'){const n=lpath.shift();lf=pos(...lc);lt=pos(...n);lc=n;lk=0}if(lk<1)lk=clamp(lk+dt*1.8);lis.position.lerpVectors(lf,lt,ease(lk));lis.position.y+=Math.abs(Math.sin(lk*Math.PI))*.08;lis.scale.y=1+Math.sin(clock*1.7)*.018;ears.forEach((e,i)=>e.rotation.z=(i?-1:1)*(Math.sin(clock*1.1)*.05-(lpath.length||lk<1?.22:0)));
   if(lk<1)lis.rotation.y=Math.atan2(lt.x-lf.x,lt.z-lf.z);if(state==='play'&&lis.position.distanceTo(hero.position)<.62){G.caught=true;drop(X.caught)}}
@@ -349,19 +376,23 @@ function draw(){R.clear();root.scale.y=-1;root.position.y=2*SEA;U.flip.value=1;s
 /* ---------- керування ---------- */
 /* кадр рахується з усіх каменів рівня, тож форма й поворот можуть бути будь-якими */
 const view={D:20,c:0,t:new T.Vector3()};
-function look(c){const h=TH[L.id],D=view.D*(1+.32*c),e=h.el-.09*c,sy=Math.sin(h.yaw),cy=Math.cos(h.yaw),t=view.t.clone().add(new T.Vector3(-sy*1.6*c,.75*c,-cy*1.6*c));cam.position.set(t.x+sy*Math.cos(e)*D,t.y+Math.sin(e)*D,t.z+cy*Math.cos(e)*D);cam.lookAt(t);cam.updateMatrixWorld()}
+function look(c){const h=TH[L.w],D=view.D*(1+.32*c),e=h.el-.09*c,sy=Math.sin(h.yaw),cy=Math.cos(h.yaw),t=view.t.clone().add(new T.Vector3(-sy*1.6*c,.75*c,-cy*1.6*c));cam.position.set(t.x+sy*Math.cos(e)*D,t.y+Math.sin(e)*D,t.z+cy*Math.cos(e)*D);cam.lookAt(t);cam.updateMatrixWorld()}
 function fit(){const e=$('c').parentElement,w=e.clientWidth,h=e.clientHeight;if(!w||!h||!L)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();const pts=[],add=(p,q,y)=>{for(const x of[-q,q])for(const z of[-q,q])for(const u of[-.25,y])pts.push(new T.Vector3(p.x+x,p.y+u,p.z+z))};
  for(const c of cells.values())add(c.p,.54,0);add(pos(...G.start),.2,1);for(const b of bells)add(b.p,.3,.62);add(gate.position,.62,gate.h);if(G.home)add(pos(...G.home),.3,1.35);
  view.t.set(0,.2,0);view.D=18;const top=1-2*($('top').getBoundingClientRect().bottom)/h,bot=-1+2*(h-$('hud').getBoundingClientRect().top+20)/h,mid=(top+bot)/2,k=Math.tan(cam.fov*Math.PI/360),rt=new T.Vector3(),up=new T.Vector3();for(let n=0;n<14;n++){look(0);const b=[9,-9,9,-9];for(const p of pts){const q=p.clone().project(cam);b[0]=Math.min(b[0],q.x);b[1]=Math.max(b[1],q.x);b[2]=Math.min(b[2],q.y);b[3]=Math.max(b[3],q.y)}
   rt.setFromMatrixColumn(cam.matrixWorld,0);up.setFromMatrixColumn(cam.matrixWorld,1);view.t.addScaledVector(rt,(b[0]+b[1])/2*k*view.D*cam.aspect).addScaledVector(up,((b[2]+b[3])/2-mid)*k*view.D);view.D*=Math.max((b[1]-b[0])/2/.94,(b[3]-b[2])/(top-bot)/.98)}look(ease(clamp(view.c)));if(last)draw()}
 const act=()=>{touched=true;script=null;rest=0},setHash=()=>history.replaceState(null,'',(lang==='ru'?'#ru-':'#')+LV[lv].id),open=i=>{lv=i;setHash();$('sheet').close();$('c').style.opacity=0;clearTimeout(open.t);open.t=setTimeout(()=>{build(i);$('c').style.opacity=1},240)};
 $('menu').onclick=()=>$('sheet').showModal();$('close').onclick=()=>$('sheet').close();$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').close()};
-LV.forEach((x,i)=>$('t-'+x.id).onclick=()=>open(i));
-const byHash=()=>Math.max(0,LV.findIndex(x=>x.id===parse().id));addEventListener('hashchange',()=>{paint(parse().ru?'ru':'uk');build(byHash())});
+/* без номера в посиланні гра відкривається на першому непройденому рівні */
+const OLD={voice:'1',bells:'6',stones:'11',listener:'16'},byHash=()=>{const h=parse().id,a=LV.findIndex(x=>x.id===(OLD[h]||h)),b=LV.findIndex(x=>!done.has(x.id));return a>=0?a:Math.max(0,b)};
+function mark(){done.add(L.id);try{localStorage.setItem('echo-done',JSON.stringify([...done]))}catch(e){}nav()}
+function nav(){$('nav').replaceChildren(...WK.map((w,a)=>{const q=document.createElement('section'),t=document.createElement('h3'),n=document.createElement('div');q.className='wd';q.style.backgroundImage='url(t-'+w+'.jpg)';t.textContent=WN[lang][a];n.className='ns';
+ LV.forEach((x,i)=>{if(x.w!==w)return;const b=document.createElement('button'),d=done.has(x.id),o=unlocked(i)||i===lv;b.id='t-'+x.id;b.className='n'+(d?' ok':'');b.textContent=x.id;b.disabled=!o;b.setAttribute('aria-label',X.lvl+' '+x.id+', '+x.name+(d?', '+X.ok:o?'':', '+X.lock));if(i===lv)b.setAttribute('aria-current','true');b.onclick=()=>open(i);n.append(b)});q.append(t,n);return q}));$('prog').textContent=done.size+' '+X.of+' '+LV.length}
+addEventListener('hashchange',()=>{paint(parse().ru?'ru':'uk');build(byHash())});
 /* мову можна змінити посеред рівня: гра не скидається */
-function paint(l){const old=X,hint=L&&said===L.hint,key=Object.keys(old).find(k=>old[k]===said);lang=l;X=TX[l];LV.forEach((x,i)=>{[x.name,x.text,x.hint]=x.tx[l];const b=$('t-'+x.id),q=document.createElement('i'),t=document.createElement('span');q.style.cssText='--b:'+TH[x.id].stone;q.style.backgroundImage='url(t-'+x.id+'.jpg)';t.textContent=x.name;b.replaceChildren(q,t)});
+function paint(l){const old=X,hint=L&&said===L.hint,key=Object.keys(old).find(k=>old[k]===said);lang=l;X=TX[l];LV.forEach(x=>{[x.name,x.text,x.hint]=x.tx[l]});nav();
  document.documentElement.lang=l;document.title=X.title;$('lvh').textContent=X.levels;$('c').setAttribute('aria-label',X.canvas);$('voice').setAttribute('aria-label',X.voice);$('menu').setAttribute('aria-label',X.menu);$('close').setAttribute('aria-label',X.close);$('again').setAttribute('aria-label',X.again);$('tip').setAttribute('aria-label',X.tip);$('solve').textContent=X.solve;$('mute').setAttribute('aria-label',muted?X.off:X.on);$('lang').textContent=X.other;$('lang').lang=X.otherL;$('lang').setAttribute('aria-label',X.otherA);
- if(L){$('name').textContent=L.name;$('text').textContent=L.text;$('next').setAttribute('aria-label',lv===LV.length-1?X.replay:X.next);if(hint)say(L.hint);else if(key)say(X[key]);count()}}
+ if(L){$('where').textContent=WN[lang][WK.indexOf(L.w)]+' · '+L.id;$('name').textContent=L.name;$('text').textContent=L.text;$('next').setAttribute('aria-label',lv===LV.length-1?X.replay:X.next);if(hint)say(L.hint);else if(key)say(X[key]);count()}}
 $('lang').onclick=()=>{paint(lang==='uk'?'ru':'uk');setHash();try{localStorage.setItem('echo-lang',lang)}catch(e){}};
 $('voice').onclick=()=>{act();call()};$('again').onclick=()=>{audio();reset(true)};$('tip').onclick=()=>{audio();rest=0;if(state!=='play')return;card(false);said='';say(L.hint)};$('next').onclick=()=>open((lv+1)%LV.length);
 $('solve').onclick=()=>{$('sheet').close();audio();reset(true);touched=true;script=L.sol.split(' ');say(X.watch)};
@@ -376,9 +407,12 @@ C.onpointerup=e=>{if(!down)return;const mx=e.clientX-down[0],my=e.clientY-down[1
  const b=C.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,ns=near(),o=scr(pos(...cell)),size=ns.reduce((a,n)=>a+Math.hypot(...n.v),0)/4;let best=null,m=Math.hypot(x-o[0],y-o[1]);for(const n of ns){const q=Math.hypot(x-n.p[0],y-n.p[1]);if(q<m){m=q;best=n.d}}
  if(m>size*.95)say(X.far);else if(best)go(...best);else call()};
 addEventListener('keydown',e=>{if($('sheet').open)return;const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();if(!e.repeat){act();if(intro())call();else toward(...d)}}else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();act();call()}});
-stop=false;const loop=n=>{if(stop)return;const dt=Math.min(.05,(n-last)/1000);last=n;tick(dt);requestAnimationFrame(loop)};
+stop=false;/* якщо кадрів замало, зменшуємо чіткість; якщо це не допомогло (наприклад, режим економії заряду), повертаємо як було */
+let pn=0,pt=0,pf=0,pr=R.getPixelRatio(),pe=0;
+const sharp=ms=>{if(pe||document.hidden||ms>200)return;pt+=ms;if(++pn<70)return;const f=1000*pn/pt;pn=pt=0;if(pf){if(f<pf*1.12){pr=Math.min(devicePixelRatio,2,pr+.35);pe=1}pf=0}else if(f<46&&pr>1.05){pf=f;pr=Math.max(1,pr-.35)}else return;if(R.getPixelRatio()!==pr){R.setPixelRatio(pr);fit()}};
+const loop=n=>{if(stop)return;const ms=n-last,dt=Math.min(.05,ms/1000);last=n;tick(dt);sharp(ms);requestAnimationFrame(loop)};
 new ResizeObserver(fit).observe(C.parentElement);{let had=false;new MutationObserver(()=>{const b=!!document.getElementById('nl-badge-frame');if(b!==had){had=b;fit()}}).observe(document.documentElement,{childList:true,subtree:true})}paint(lang);build(byHash());
 $('fail').hidden=false;const start=()=>{if($('fail').hidden)return;$('fail').hidden=true;reset();requestAnimationFrame(loop)};
-Promise.allSettled([load('hero',hero,Math.PI/2,1,.86,0),load('lis',lis,0,.84,.2,1.6),pack(L.id)]).then(async()=>{start();for(let j=1;j<LV.length;j++)try{await pack(LV[(lv+j)%LV.length].id)}catch(e){}});setTimeout(start,9000);
+Promise.allSettled([load('hero',hero,Math.PI/2,1,.86,0),load('lis',lis,0,.84,.2,1.6),pack(L.w)]).then(async()=>{start();for(let j=1;j<LV.length;j++)try{await pack(LV[(lv+j)%LV.length].w)}catch(e){}});setTimeout(start,9000);
 }}
 </script></body></html>
