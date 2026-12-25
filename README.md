@@ -4,4 +4,4 @@
 
 Грати: https://ababiluk.github.io/vidlunnia/ (українською), https://ababiluk.github.io/vidlunnia/#ru (російською)
 
-Зроблено на [three.js](https://threejs.org/) (ліцензія MIT, див. `three-LICENSE.txt`).
+У грі використано бібліотеку [three.js](https://threejs.org/). Її ліцензія у файлі `third-party-notices.txt` і стосується лише її.
